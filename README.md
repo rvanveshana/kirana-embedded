@@ -52,10 +52,18 @@ kirana build --embedded --static-lib --map boards/esp32/esp32c3_devkit/esp_idf.m
   examples/04_wifi_ble_iot_node/main.krn -o dist/libkirana_app.a
 ```
 
+## Documentation Portal (Beginner → Expert)
+
+- [Microcontrollers 101 (Complete Beginners)](docs/microcontrollers-101.md) — Flash vs RAM, `.bin`/`.hex`/`.elf`/`.a`, active-low pins & pull-ups
+- [5-Minute Quickstart & Flashing Guide](docs/quickstart-and-flashing.md) — exact build & flash commands for ST-Link, picotool, esptool, nrfjprog, bossac & wlink
+- [Peripherals & Hardware Buses](docs/peripherals-and-buses.md) — `Pin`, `Uart`, `I2c`, `Spi`, `Pwm`, `Adc`, `Delay`
+- [Supported Boards & Pinout Catalogs](docs/boards-catalog.md) — all 8 MCUs (`board.catalog.json` + `board.map.json` + `linker.ld`)
+- [RTOS (FreeRTOS), USB (TinyUSB), Wi-Fi & BLE](docs/rtos-usb-wifi-ble.md) — static-archive linking with 0-byte dead stripping
+- [Portable Drivers & Firmware Examples](docs/drivers-and-examples.md) — BME280, MPU6050, SSD1306, W25Q, Modbus RTU & all 4 examples
+- [Architecture](docs/architecture.md) · [Adding a New Board](docs/adding-a-board.md)
+
 ## Verify All Boards Locally
 
 ```powershell
 powershell -NoProfile -File tools/build_matrix.ps1
 ```
-
-See [docs/architecture.md](docs/architecture.md) and [docs/adding-a-board.md](docs/adding-a-board.md) for details.

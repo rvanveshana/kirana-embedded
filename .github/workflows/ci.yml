@@ -1,0 +1,30 @@
+name: CI — Embedded Matrix & KiranaLint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install KiranaLint
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/rvanveshana/kiranalint/releases/latest/download/kiranalint-linux-x86_64.tar.gz" -o /tmp/kiranalint.tar.gz
+          tar -xzf /tmp/kiranalint.tar.gz -C /tmp
+          chmod +x /tmp/kiranalint
+      - name: Run KiranaLint (--kdoc --strict)
+        run: /tmp/kiranalint --kdoc --strict drivers examples
+      - name: Validate board JSON syntax
+        run: |
+          python3 -c '
+          import glob, json
+          for p in sorted(glob.glob("boards/**/*.json", recursive=True)):
+              with open(p, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+              assert data.get("schema_version") == 1, f"{p}: bad schema_version"
+          print("All board map & catalog JSON files valid.")
+          '

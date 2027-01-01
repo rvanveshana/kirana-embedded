@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "board": "esp32c6_devkit",
+  "mcu": "ESP32-C6-WROOM-1",
+  "vendor": "Espressif",
+  "package": "QFN40",
+  "architecture": "RISC-V 32 IMAC",
+  "target": "riscv32-freestanding-none",
+  "cpu": "generic_rv32",
+  "flash_kb": 4096,
+  "ram_kb": 512,
+  "max_clock_hz": 160000000,
+  "flash_tool": { "tool": "esptool", "chip": "esp32c6", "offset": "0x0" },
+  "interfaces": ["GPIO", "UART", "I2C", "SPI", "PWM (LEDC)", "ADC", "USB-Serial-JTAG", "Wi-Fi 6", "BLE 5.3", "Zigbee/Thread 802.15.4", "TWAI (CAN)"],
+  "pins": [
+    { "pin": "GPIO0",  "port": "GPIO", "base": "0x60091000", "bit": 0,  "functions": ["GPIO", "ADC1_CH0", "PWM", "I2C", "SPI", "UART"] },
+    { "pin": "GPIO1",  "port": "GPIO", "base": "0x60091000", "bit": 1,  "functions": ["GPIO", "ADC1_CH1", "PWM", "I2C", "SPI", "UART"] },
+    { "pin": "GPIO2",  "port": "GPIO", "base": "0x60091000", "bit": 2,  "functions": ["GPIO", "ADC1_CH2", "PWM", "I2C", "SPI", "UART"] },
+    { "pin": "GPIO4",  "port": "GPIO", "base": "0x60091000", "bit": 4,  "functions": ["GPIO", "ADC1_CH4", "I2C0_SDA", "PWM"] },
+    { "pin": "GPIO5",  "port": "GPIO", "base": "0x60091000", "bit": 5,  "functions": ["GPIO", "ADC1_CH5", "I2C0_SCL", "PWM"] },
+    { "pin": "GPIO6",  "port": "GPIO", "base": "0x60091000", "bit": 6,  "functions": ["GPIO", "SPI2_CLK", "PWM"] },
+    { "pin": "GPIO7",  "port": "GPIO", "base": "0x60091000", "bit": 7,  "functions": ["GPIO", "SPI2_MOSI", "PWM"] },
+    { "pin": "GPIO8",  "port": "GPIO", "base": "0x60091000", "bit": 8,  "functions": ["GPIO", "RGB_LED", "PWM"] },
+    { "pin": "GPIO9",  "port": "GPIO", "base": "0x60091000", "bit": 9,  "functions": ["GPIO", "BOOT_BTN"] },
+    { "pin": "GPIO12", "port": "GPIO", "base": "0x60091000", "bit": 12, "functions": ["GPIO", "USB_D-"] },
+    { "pin": "GPIO13", "port": "GPIO", "base": "0x60091000", "bit": 13, "functions": ["GPIO", "USB_D+"] },
+    { "pin": "GPIO16", "port": "GPIO", "base": "0x60091000", "bit": 16, "functions": ["GPIO", "UART0_TX"] },
+    { "pin": "GPIO17", "port": "GPIO", "base": "0x60091000", "bit": 17, "functions": ["GPIO", "UART0_RX"] }
+  ]
+}

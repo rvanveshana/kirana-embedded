@@ -1,6 +1,8 @@
 {
+  "$schema": "https://rvanveshana.github.io/kiranalang/schemas/board.map.schema.json",
   "schema_version": 1,
   "name": "rp2040_pico",
+  "catalog": "board.catalog.json",
   "target": "thumb-freestanding-eabi",
   "cpu": "cortex_m0plus",
   "optimize": "ReleaseSmall",
@@ -8,27 +10,35 @@
   "linker_script": "linker.ld",
   "entry": "kirana_embedded_main",
   "entry_symbol": "Reset_Handler",
+  "memory": { "flash_kb": 2048, "ram_kb": 264, "flash_origin": "0x10000100", "ram_origin": "0x20000000" },
+  "clock": { "sysclk_hz": 125000000, "crystal_hz": 12000000 },
+  "flash": { "tool": "picotool", "chip": "RP2040", "offset": "0x10000000" },
+  "rtos": { "mode": "bare_metal", "tick_hz": 1000, "heap_bytes": 0 },
+  "usb": { "enabled": false, "stack": "tinyusb", "classes": ["cdc", "hid"] },
   "startup_sources": ["../../../arch/cortex_m/startup_cm.c"],
   "c_sources": ["../../../hal/common/crc_checksum.c", "../../../hal/common/rtos_stub.c"],
   "c_includes": ["../../../hal/include"],
   "pins": {
-    "LED": { "mode": "mmio", "base": "0xD0000000", "dir_reg": "0x24", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 25, "active_low": false },
-    "BTN": { "mode": "mmio", "base": "0xD0000000", "dir_reg": "0x28", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 15, "active_low": true }
+    "LED": { "mode": "mmio", "pin": "GP25", "base": "0xD0000000", "dir_reg": "0x24", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 25, "active_low": false },
+    "BTN": { "mode": "mmio", "pin": "GP15", "pull": "up", "base": "0xD0000000", "dir_reg": "0x28", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 15, "active_low": true },
+    "GP2": { "mode": "mmio", "pin": "GP2", "base": "0xD0000000", "dir_reg": "0x24", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 2 },
+    "GP3": { "mode": "mmio", "pin": "GP3", "base": "0xD0000000", "dir_reg": "0x24", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 3 },
+    "GP14": { "mode": "mmio", "pin": "GP14", "base": "0xD0000000", "dir_reg": "0x24", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 14 }
   },
   "uarts": {
-    "CONSOLE": { "mode": "mmio", "base": "0x40034000", "status_reg": "0x18", "tx_reg": "0x00", "rx_reg": "0x00", "tx_ready_mask": "0x80", "rx_ready_mask": "0x40", "baud": 115200 }
+    "CONSOLE": { "mode": "mmio", "tx_pin": "GP0", "rx_pin": "GP1", "base": "0x40034000", "status_reg": "0x18", "tx_reg": "0x00", "rx_reg": "0x00", "tx_ready_mask": "0x80", "rx_ready_mask": "0x40", "baud": 115200 }
   },
   "i2cs": {
-    "SENSOR_BUS": { "mode": "mmio", "base": "0x40044000", "addr_reg": "0x04", "tx_reg": "0x10", "rx_reg": "0x10", "status_reg": "0x70", "ready_mask": "0x02" }
+    "SENSOR_BUS": { "mode": "mmio", "sda_pin": "GP4", "scl_pin": "GP5", "freq_hz": 400000, "base": "0x40044000", "addr_reg": "0x04", "tx_reg": "0x10", "rx_reg": "0x10", "status_reg": "0x70", "ready_mask": "0x02" }
   },
   "spis": {
-    "FLASH_SPI": { "mode": "mmio", "base": "0x4003C000", "status_reg": "0x0C", "tx_reg": "0x08", "rx_reg": "0x08", "ready_mask": "0x02" }
+    "FLASH_SPI": { "mode": "mmio", "sck_pin": "GP18", "mosi_pin": "GP19", "miso_pin": "GP16", "cs_pin": "GP17", "freq_hz": 8000000, "base": "0x4003C000", "status_reg": "0x0C", "tx_reg": "0x08", "rx_reg": "0x08", "ready_mask": "0x02" }
   },
   "pwms": {
-    "MOTOR_PWM": { "mode": "mmio", "base": "0x40050000", "duty_reg": "0x0C", "period_reg": "0x10" }
+    "MOTOR_PWM": { "mode": "mmio", "pin": "GP22", "freq_hz": 20000, "base": "0x40050000", "duty_reg": "0x0C", "period_reg": "0x10" }
   },
   "adcs": {
-    "TEMP_ADC": { "mode": "mmio", "base": "0x4004C000", "status_reg": "0x00", "data_reg": "0x04", "ready_mask": "0x100" }
+    "TEMP_ADC": { "mode": "mmio", "pin": "GP26", "bits": 12, "base": "0x4004C000", "status_reg": "0x00", "data_reg": "0x04", "ready_mask": "0x100" }
   },
   "delay": { "mode": "busy_wait", "cpu_hz": 125000000 },
   "extern_symbols": [

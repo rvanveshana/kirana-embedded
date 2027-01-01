@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "board": "samd21_zero",
+  "mcu": "ATSAMD21G18A",
+  "vendor": "Microchip",
+  "package": "TQFP48",
+  "architecture": "ARM Cortex-M0+",
+  "target": "thumb-freestanding-eabi",
+  "cpu": "cortex_m0plus",
+  "flash_kb": 256,
+  "ram_kb": 32,
+  "max_clock_hz": 48000000,
+  "flash_tool": { "tool": "bossac", "chip": "ATSAMD21G18", "offset": "0x00002000" },
+  "interfaces": ["GPIO", "SERCOM UART", "SERCOM I2C", "SERCOM SPI", "TCC PWM", "12-bit ADC", "10-bit DAC", "USB-FS"],
+  "pins": [
+    { "pin": "PA02", "port": "PORTA", "base": "0x41004400", "bit": 2,  "functions": ["GPIO", "A0", "ADC_AIN0", "DAC_VOUT"] },
+    { "pin": "PA10", "port": "PORTA", "base": "0x41004400", "bit": 10, "functions": ["GPIO", "D1", "SERCOM0_TX"] },
+    { "pin": "PA11", "port": "PORTA", "base": "0x41004400", "bit": 11, "functions": ["GPIO", "D0", "SERCOM0_RX"] },
+    { "pin": "PA15", "port": "PORTA", "base": "0x41004400", "bit": 15, "functions": ["GPIO", "D5", "TCC0_WO5"] },
+    { "pin": "PA16", "port": "PORTA", "base": "0x41004400", "bit": 16, "functions": ["GPIO", "D11", "SERCOM1_MOSI"] },
+    { "pin": "PA17", "port": "PORTA", "base": "0x41004400", "bit": 17, "functions": ["GPIO", "D13", "ONBOARD_LED", "SERCOM1_SCK"] },
+    { "pin": "PA18", "port": "PORTA", "base": "0x41004400", "bit": 18, "functions": ["GPIO", "D10", "TCC0_WO2"] },
+    { "pin": "PA19", "port": "PORTA", "base": "0x41004400", "bit": 19, "functions": ["GPIO", "D12", "SERCOM1_MISO"] },
+    { "pin": "PA22", "port": "PORTA", "base": "0x41004400", "bit": 22, "functions": ["GPIO", "SDA", "SERCOM3_SDA"] },
+    { "pin": "PA23", "port": "PORTA", "base": "0x41004400", "bit": 23, "functions": ["GPIO", "SCL", "SERCOM3_SCL"] },
+    { "pin": "PA24", "port": "PORTA", "base": "0x41004400", "bit": 24, "functions": ["GPIO", "USB_DM"] },
+    { "pin": "PA25", "port": "PORTA", "base": "0x41004400", "bit": 25, "functions": ["GPIO", "USB_DP"] }
+  ]
+}

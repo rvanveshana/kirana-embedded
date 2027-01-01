@@ -1,0 +1,40 @@
+{
+  "name": "KiranaEmbedded",
+  "version": "v0.1",
+  "versions": ["latest", "v0.1"],
+  "versionGranularity": "minor",
+  "description": "Modular bare-metal & RTOS embedded SDK for KiranaLang (STM32, RP2040, nRF52, SAMD21, ESP32-C3/C6, CH32V003).",
+  "author": "Ravikirana Byadarahalli",
+  "sponsorName": "RV Anveshana",
+  "sponsorUrl": "https://rvanveshana.com",
+  "repoUrl": "https://github.com/rvanveshana/kirana-embedded",
+  "baseUrl": "https://rvanveshana.github.io/kirana-embedded",
+  "docsDir": "docs",
+  "assetsDir": "docs/assets",
+  "sources": ["drivers"],
+  "outDir": "site",
+  "accent": "#0ea5e9",
+  "sponsors": {
+    "enabled": true,
+    "title": "Powered by Our Sponsors",
+    "subtitle": "Independent open-source engineering illuminated by our sponsors and community backers.",
+    "showOnHome": true,
+    "showInRightRail": true,
+    "rotateSeconds": 6,
+    "ctaLabel": "Support via Razorpay",
+    "ctaUrl": "https://razorpay.me/@ravikiranabyadarahalli",
+    "corporateLabel": "Sponsor via RV Anveshana",
+    "corporateUrl": "https://rvanveshana.com/contact/",
+    "items": [
+      {
+        "name": "RV Anveshana",
+        "tier": "platinum",
+        "url": "https://rvanveshana.com",
+        "logo": "https://rvanveshana.com/assets/logos/logo1.svg",
+        "logoDark": "",
+        "showName": true,
+        "tagline": "Founding Sponsor — Open-Source Systems, Tooling & AI Research"
+      }
+    ]
+  }
+}

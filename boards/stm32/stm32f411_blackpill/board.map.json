@@ -1,6 +1,8 @@
 {
+  "$schema": "https://rvanveshana.github.io/kiranalang/schemas/board.map.schema.json",
   "schema_version": 1,
   "name": "stm32f411_blackpill",
+  "catalog": "board.catalog.json",
   "target": "thumb-freestanding-eabi",
   "cpu": "cortex_m4",
   "optimize": "ReleaseSmall",
@@ -8,27 +10,36 @@
   "linker_script": "linker.ld",
   "entry": "kirana_embedded_main",
   "entry_symbol": "Reset_Handler",
+  "memory": { "flash_kb": 512, "ram_kb": 128, "flash_origin": "0x08000000", "ram_origin": "0x20000000" },
+  "clock": { "sysclk_hz": 100000000, "crystal_hz": 25000000 },
+  "flash": { "tool": "stlink", "chip": "STM32F411CEUx", "offset": "0x08000000" },
+  "rtos": { "mode": "bare_metal", "tick_hz": 1000, "heap_bytes": 0 },
+  "usb": { "enabled": false, "stack": "tinyusb", "classes": ["cdc"], "dp_pin": "PA12", "dm_pin": "PA11" },
   "startup_sources": ["../../../arch/cortex_m/startup_cm.c"],
   "c_sources": ["../../../hal/common/crc_checksum.c", "../../../hal/common/rtos_stub.c"],
   "c_includes": ["../../../hal/include"],
   "pins": {
-    "LED": { "mode": "mmio", "base": "0x40020800", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 13, "active_low": true },
-    "BTN": { "mode": "mmio", "base": "0x40020000", "dir_reg": "0x00", "read_reg": "0x10", "set_reg": "0x18", "clear_reg": "0x18", "bit": 0, "active_low": true }
+    "LED": { "mode": "mmio", "pin": "PC13", "pull": "none", "drive": "push_pull", "base": "0x40020800", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 13, "active_low": true },
+    "BTN": { "mode": "mmio", "pin": "PA0", "pull": "up", "base": "0x40020000", "dir_reg": "0x00", "read_reg": "0x10", "set_reg": "0x18", "clear_reg": "0x18", "bit": 0, "active_low": true },
+    "PA1": { "mode": "mmio", "pin": "PA1", "base": "0x40020000", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 1 },
+    "PA4": { "mode": "mmio", "pin": "PA4", "base": "0x40020000", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 4 },
+    "PB0": { "mode": "mmio", "pin": "PB0", "base": "0x40020400", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 0 },
+    "PB1": { "mode": "mmio", "pin": "PB1", "base": "0x40020400", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 1 }
   },
   "uarts": {
-    "CONSOLE": { "mode": "mmio", "base": "0x40011000", "status_reg": "0x00", "tx_reg": "0x04", "rx_reg": "0x04", "tx_ready_mask": "0x80", "rx_ready_mask": "0x20", "baud": 115200 }
+    "CONSOLE": { "mode": "mmio", "tx_pin": "PA9", "rx_pin": "PA10", "base": "0x40011000", "status_reg": "0x00", "tx_reg": "0x04", "rx_reg": "0x04", "tx_ready_mask": "0x80", "rx_ready_mask": "0x20", "baud": 115200 }
   },
   "i2cs": {
-    "SENSOR_BUS": { "mode": "mmio", "base": "0x40005400", "addr_reg": "0x08", "tx_reg": "0x10", "rx_reg": "0x10", "status_reg": "0x14", "ready_mask": "0x01" }
+    "SENSOR_BUS": { "mode": "mmio", "scl_pin": "PB6", "sda_pin": "PB7", "freq_hz": 400000, "base": "0x40005400", "addr_reg": "0x08", "tx_reg": "0x10", "rx_reg": "0x10", "status_reg": "0x14", "ready_mask": "0x01" }
   },
   "spis": {
-    "FLASH_SPI": { "mode": "mmio", "base": "0x40013000", "status_reg": "0x08", "tx_reg": "0x0C", "rx_reg": "0x0C", "ready_mask": "0x02" }
+    "FLASH_SPI": { "mode": "mmio", "sck_pin": "PA5", "miso_pin": "PA6", "mosi_pin": "PA7", "cs_pin": "PA4", "freq_hz": 8000000, "base": "0x40013000", "status_reg": "0x08", "tx_reg": "0x0C", "rx_reg": "0x0C", "ready_mask": "0x02" }
   },
   "pwms": {
-    "MOTOR_PWM": { "mode": "mmio", "base": "0x40000000", "duty_reg": "0x34", "period_reg": "0x2C" }
+    "MOTOR_PWM": { "mode": "mmio", "pin": "PA8", "freq_hz": 20000, "base": "0x40000000", "duty_reg": "0x34", "period_reg": "0x2C" }
   },
   "adcs": {
-    "TEMP_ADC": { "mode": "mmio", "base": "0x40012000", "status_reg": "0x00", "data_reg": "0x4C", "ready_mask": "0x02" }
+    "TEMP_ADC": { "mode": "mmio", "pin": "PA2", "bits": 12, "base": "0x40012000", "status_reg": "0x00", "data_reg": "0x4C", "ready_mask": "0x02" }
   },
   "delay": { "mode": "busy_wait", "cpu_hz": 100000000 },
   "extern_symbols": [

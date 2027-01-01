@@ -1,6 +1,8 @@
 {
+  "$schema": "https://rvanveshana.github.io/kiranalang/schemas/board.map.schema.json",
   "schema_version": 1,
   "name": "samd21_zero",
+  "catalog": "board.catalog.json",
   "target": "thumb-freestanding-eabi",
   "cpu": "cortex_m0plus",
   "optimize": "ReleaseSmall",
@@ -8,27 +10,32 @@
   "linker_script": "linker.ld",
   "entry": "kirana_embedded_main",
   "entry_symbol": "Reset_Handler",
+  "memory": { "flash_kb": 256, "ram_kb": 32, "flash_origin": "0x00000000", "ram_origin": "0x20000000" },
+  "clock": { "sysclk_hz": 48000000, "crystal_hz": 32768 },
+  "flash": { "tool": "bossac", "chip": "ATSAMD21G18", "offset": "0x00002000" },
+  "rtos": { "mode": "bare_metal", "tick_hz": 1000, "heap_bytes": 0 },
+  "usb": { "enabled": false, "stack": "tinyusb", "classes": ["cdc"], "dp_pin": "PA25", "dm_pin": "PA24" },
   "startup_sources": ["../../../arch/cortex_m/startup_cm.c"],
   "c_sources": ["../../../hal/common/crc_checksum.c", "../../../hal/common/rtos_stub.c"],
   "c_includes": ["../../../hal/include"],
   "pins": {
-    "LED": { "mode": "mmio", "base": "0x41004400", "dir_reg": "0x08", "read_reg": "0x20", "set_reg": "0x18", "clear_reg": "0x14", "bit": 17, "active_low": false },
-    "BTN": { "mode": "mmio", "base": "0x41004400", "dir_reg": "0x04", "read_reg": "0x20", "set_reg": "0x18", "clear_reg": "0x14", "bit": 15, "active_low": true }
+    "LED": { "mode": "mmio", "pin": "PA17", "base": "0x41004400", "dir_reg": "0x08", "read_reg": "0x20", "set_reg": "0x18", "clear_reg": "0x14", "bit": 17, "active_low": false },
+    "BTN": { "mode": "mmio", "pin": "PA15", "pull": "up", "base": "0x41004400", "dir_reg": "0x04", "read_reg": "0x20", "set_reg": "0x18", "clear_reg": "0x14", "bit": 15, "active_low": true }
   },
   "uarts": {
-    "CONSOLE": { "mode": "mmio", "base": "0x42000800", "status_reg": "0x18", "tx_reg": "0x28", "rx_reg": "0x28", "tx_ready_mask": "0x01", "rx_ready_mask": "0x04", "baud": 115200 }
+    "CONSOLE": { "mode": "mmio", "tx_pin": "PA10", "rx_pin": "PA11", "base": "0x42000800", "status_reg": "0x18", "tx_reg": "0x28", "rx_reg": "0x28", "tx_ready_mask": "0x01", "rx_ready_mask": "0x04", "baud": 115200 }
   },
   "i2cs": {
-    "SENSOR_BUS": { "mode": "mmio", "base": "0x42001400", "addr_reg": "0x24", "tx_reg": "0x28", "rx_reg": "0x28", "status_reg": "0x18", "ready_mask": "0x01" }
+    "SENSOR_BUS": { "mode": "mmio", "sda_pin": "PA22", "scl_pin": "PA23", "freq_hz": 400000, "base": "0x42001400", "addr_reg": "0x24", "tx_reg": "0x28", "rx_reg": "0x28", "status_reg": "0x18", "ready_mask": "0x01" }
   },
   "spis": {
-    "FLASH_SPI": { "mode": "mmio", "base": "0x42001800", "status_reg": "0x18", "tx_reg": "0x28", "rx_reg": "0x28", "ready_mask": "0x01" }
+    "FLASH_SPI": { "mode": "mmio", "sck_pin": "PA17", "mosi_pin": "PA16", "miso_pin": "PA19", "freq_hz": 4000000, "base": "0x42001800", "status_reg": "0x18", "tx_reg": "0x28", "rx_reg": "0x28", "ready_mask": "0x01" }
   },
   "pwms": {
-    "MOTOR_PWM": { "mode": "mmio", "base": "0x42002000", "duty_reg": "0x44", "period_reg": "0x40" }
+    "MOTOR_PWM": { "mode": "mmio", "pin": "PA18", "freq_hz": 20000, "base": "0x42002000", "duty_reg": "0x44", "period_reg": "0x40" }
   },
   "adcs": {
-    "TEMP_ADC": { "mode": "mmio", "base": "0x42004000", "status_reg": "0x18", "data_reg": "0x1A", "ready_mask": "0x01" }
+    "TEMP_ADC": { "mode": "mmio", "pin": "PA02", "bits": 12, "base": "0x42004000", "status_reg": "0x18", "data_reg": "0x1A", "ready_mask": "0x01" }
   },
   "delay": { "mode": "busy_wait", "cpu_hz": 48000000 },
   "extern_symbols": [

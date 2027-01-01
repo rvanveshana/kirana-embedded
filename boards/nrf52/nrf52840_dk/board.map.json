@@ -1,6 +1,8 @@
 {
+  "$schema": "https://rvanveshana.github.io/kiranalang/schemas/board.map.schema.json",
   "schema_version": 1,
   "name": "nrf52840_dk",
+  "catalog": "board.catalog.json",
   "target": "thumb-freestanding-eabi",
   "cpu": "cortex_m4",
   "optimize": "ReleaseSmall",
@@ -8,27 +10,34 @@
   "linker_script": "linker.ld",
   "entry": "kirana_embedded_main",
   "entry_symbol": "Reset_Handler",
+  "memory": { "flash_kb": 1024, "ram_kb": 256, "flash_origin": "0x00000000", "ram_origin": "0x20000000" },
+  "clock": { "sysclk_hz": 64000000, "crystal_hz": 32000000 },
+  "flash": { "tool": "nrfjprog", "chip": "NRF52840_XXAA", "offset": "0x00000000" },
+  "rtos": { "mode": "bare_metal", "tick_hz": 1000, "heap_bytes": 0 },
+  "ble": { "enabled": true, "stack": "zephyr", "role": "peripheral" },
+  "usb": { "enabled": false, "stack": "tinyusb", "classes": ["cdc"] },
   "startup_sources": ["../../../arch/cortex_m/startup_cm.c"],
   "c_sources": ["../../../hal/common/crc_checksum.c", "../../../hal/common/rtos_stub.c"],
   "c_includes": ["../../../hal/include"],
   "pins": {
-    "LED": { "mode": "mmio", "base": "0x50000000", "dir_reg": "0x518", "read_reg": "0x510", "set_reg": "0x508", "clear_reg": "0x50C", "bit": 13, "active_low": true },
-    "BTN": { "mode": "mmio", "base": "0x50000000", "dir_reg": "0x51C", "read_reg": "0x510", "set_reg": "0x508", "clear_reg": "0x50C", "bit": 11, "active_low": true }
+    "LED": { "mode": "mmio", "pin": "P0.13", "base": "0x50000000", "dir_reg": "0x518", "read_reg": "0x510", "set_reg": "0x508", "clear_reg": "0x50C", "bit": 13, "active_low": true },
+    "LED2": { "mode": "mmio", "pin": "P0.14", "base": "0x50000000", "dir_reg": "0x518", "read_reg": "0x510", "set_reg": "0x508", "clear_reg": "0x50C", "bit": 14, "active_low": true },
+    "BTN": { "mode": "mmio", "pin": "P0.11", "pull": "up", "base": "0x50000000", "dir_reg": "0x51C", "read_reg": "0x510", "set_reg": "0x508", "clear_reg": "0x50C", "bit": 11, "active_low": true }
   },
   "uarts": {
-    "CONSOLE": { "mode": "mmio", "base": "0x40002000", "status_reg": "0x11C", "tx_reg": "0x51C", "rx_reg": "0x518", "tx_ready_mask": "0x01", "rx_ready_mask": "0x01", "baud": 115200 }
+    "CONSOLE": { "mode": "mmio", "tx_pin": "P0.06", "rx_pin": "P0.08", "base": "0x40002000", "status_reg": "0x11C", "tx_reg": "0x51C", "rx_reg": "0x518", "tx_ready_mask": "0x01", "rx_ready_mask": "0x01", "baud": 115200 }
   },
   "i2cs": {
-    "SENSOR_BUS": { "mode": "mmio", "base": "0x40003000", "addr_reg": "0x588", "tx_reg": "0x51C", "rx_reg": "0x518", "status_reg": "0x11C", "ready_mask": "0x01" }
+    "SENSOR_BUS": { "mode": "mmio", "sda_pin": "P0.26", "scl_pin": "P0.27", "freq_hz": 400000, "base": "0x40003000", "addr_reg": "0x588", "tx_reg": "0x51C", "rx_reg": "0x518", "status_reg": "0x11C", "ready_mask": "0x01" }
   },
   "spis": {
-    "FLASH_SPI": { "mode": "mmio", "base": "0x40004000", "status_reg": "0x108", "tx_reg": "0x51C", "rx_reg": "0x518", "ready_mask": "0x01" }
+    "FLASH_SPI": { "mode": "mmio", "sck_pin": "P0.29", "mosi_pin": "P0.30", "miso_pin": "P0.31", "freq_hz": 8000000, "base": "0x40004000", "status_reg": "0x108", "tx_reg": "0x51C", "rx_reg": "0x518", "ready_mask": "0x01" }
   },
   "pwms": {
-    "MOTOR_PWM": { "mode": "mmio", "base": "0x4001C000", "duty_reg": "0x520", "period_reg": "0x508" }
+    "MOTOR_PWM": { "mode": "mmio", "pin": "P0.28", "freq_hz": 20000, "base": "0x4001C000", "duty_reg": "0x520", "period_reg": "0x508" }
   },
   "adcs": {
-    "TEMP_ADC": { "mode": "mmio", "base": "0x40007000", "status_reg": "0x104", "data_reg": "0x62C", "ready_mask": "0x01" }
+    "TEMP_ADC": { "mode": "mmio", "pin": "P0.02", "bits": 12, "base": "0x40007000", "status_reg": "0x104", "data_reg": "0x62C", "ready_mask": "0x01" }
   },
   "delay": { "mode": "busy_wait", "cpu_hz": 64000000 },
   "extern_symbols": [

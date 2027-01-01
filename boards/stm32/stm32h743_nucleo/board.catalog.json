@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "board": "stm32h743_nucleo",
+  "mcu": "STM32H743ZIT6",
+  "vendor": "STMicroelectronics",
+  "package": "LQFP144",
+  "architecture": "ARM Cortex-M7F",
+  "target": "thumb-freestanding-eabi",
+  "cpu": "cortex_m7",
+  "flash_kb": 2048,
+  "ram_kb": 512,
+  "max_clock_hz": 480000000,
+  "flash_tool": { "tool": "stlink", "chip": "STM32H743ZITx", "offset": "0x08000000" },
+  "interfaces": ["GPIO", "USART", "I2C", "SPI", "PWM", "16-bit ADC", "DAC", "FDCAN", "Ethernet", "USB-OTG-HS", "SDMMC", "DMA"],
+  "pins": [
+    { "pin": "PA3",  "port": "GPIOA", "base": "0x58020000", "bit": 3,  "functions": ["GPIO", "ADC1_IN15", "TIM2_CH4"] },
+    { "pin": "PA5",  "port": "GPIOA", "base": "0x58020000", "bit": 5,  "functions": ["GPIO", "SPI1_SCK", "DAC1_OUT2"] },
+    { "pin": "PA6",  "port": "GPIOA", "base": "0x58020000", "bit": 6,  "functions": ["GPIO", "SPI1_MISO", "TIM3_CH1"] },
+    { "pin": "PA7",  "port": "GPIOA", "base": "0x58020000", "bit": 7,  "functions": ["GPIO", "SPI1_MOSI", "TIM3_CH2"] },
+    { "pin": "PA8",  "port": "GPIOA", "base": "0x58020000", "bit": 8,  "functions": ["GPIO", "TIM1_CH1"] },
+    { "pin": "PB0",  "port": "GPIOB", "base": "0x58020400", "bit": 0,  "functions": ["GPIO", "LD1_GREEN", "ADC1_IN9"] },
+    { "pin": "PB7",  "port": "GPIOB", "base": "0x58020400", "bit": 7,  "functions": ["GPIO", "LD2_BLUE", "I2C1_SDA"] },
+    { "pin": "PB8",  "port": "GPIOB", "base": "0x58020400", "bit": 8,  "functions": ["GPIO", "I2C1_SCL", "FDCAN1_RX"] },
+    { "pin": "PB9",  "port": "GPIOB", "base": "0x58020400", "bit": 9,  "functions": ["GPIO", "I2C1_SDA", "FDCAN1_TX"] },
+    { "pin": "PB14", "port": "GPIOB", "base": "0x58020400", "bit": 14, "functions": ["GPIO", "LD3_RED"] },
+    { "pin": "PC13", "port": "GPIOC", "base": "0x58020800", "bit": 13, "functions": ["GPIO", "USER_BTN"] },
+    { "pin": "PD8",  "port": "GPIOD", "base": "0x58020C00", "bit": 8,  "functions": ["GPIO", "USART3_TX"] },
+    { "pin": "PD9",  "port": "GPIOD", "base": "0x58020C00", "bit": 9,  "functions": ["GPIO", "USART3_RX"] }
+  ]
+}

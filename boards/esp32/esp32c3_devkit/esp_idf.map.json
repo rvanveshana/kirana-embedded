@@ -1,30 +1,38 @@
 {
+  "$schema": "https://rvanveshana.github.io/kiranalang/schemas/board.map.schema.json",
   "schema_version": 1,
   "name": "esp32c3_devkit_espidf",
+  "catalog": "board.catalog.json",
   "target": "riscv32-freestanding-none",
   "cpu": "generic_rv32",
   "optimize": "ReleaseSmall",
   "arena_bytes": 0,
   "entry": "kirana_embedded_main",
+  "memory": { "flash_kb": 4096, "ram_kb": 320, "flash_origin": "0x42000000", "ram_origin": "0x3FC80000" },
+  "clock": { "sysclk_hz": 160000000, "crystal_hz": 40000000 },
+  "flash": { "tool": "esptool", "chip": "esp32c3", "offset": "0x0" },
+  "rtos": { "mode": "freertos", "tick_hz": 1000, "heap_bytes": 65536 },
+  "wifi": { "enabled": true, "stack": "esp_idf", "mode": "sta" },
+  "ble": { "enabled": true, "stack": "nimble", "role": "peripheral" },
   "c_includes": ["../../../hal/include"],
   "pins": {
-    "LED": { "mode": "c_hal", "hal_write_fn": "khal_gpio_write", "hal_read_fn": "khal_gpio_read", "hal_id": 8, "active_low": true },
-    "BTN": { "mode": "c_hal", "hal_read_fn": "khal_gpio_read", "hal_id": 9, "active_low": true }
+    "LED": { "mode": "c_hal", "pin": "GPIO8", "hal_write_fn": "khal_gpio_write", "hal_read_fn": "khal_gpio_read", "hal_id": 8, "active_low": true },
+    "BTN": { "mode": "c_hal", "pin": "GPIO9", "pull": "up", "hal_read_fn": "khal_gpio_read", "hal_id": 9, "active_low": true }
   },
   "uarts": {
-    "CONSOLE": { "mode": "c_hal", "hal_write_byte_fn": "khal_uart_write_byte", "hal_read_byte_fn": "khal_uart_read_byte", "hal_id": 0, "baud": 115200 }
+    "CONSOLE": { "mode": "c_hal", "tx_pin": "GPIO21", "rx_pin": "GPIO20", "hal_write_byte_fn": "khal_uart_write_byte", "hal_read_byte_fn": "khal_uart_read_byte", "hal_id": 0, "baud": 115200 }
   },
   "i2cs": {
-    "SENSOR_BUS": { "mode": "c_hal", "hal_write_fn": "khal_i2c_write_reg", "hal_read_fn": "khal_i2c_read_reg", "hal_id": 0 }
+    "SENSOR_BUS": { "mode": "c_hal", "sda_pin": "GPIO4", "scl_pin": "GPIO5", "freq_hz": 400000, "hal_write_fn": "khal_i2c_write_reg", "hal_read_fn": "khal_i2c_read_reg", "hal_id": 0 }
   },
   "spis": {
-    "FLASH_SPI": { "mode": "c_hal", "hal_transfer_fn": "khal_spi_transfer", "hal_id": 0 }
+    "FLASH_SPI": { "mode": "c_hal", "sck_pin": "GPIO6", "mosi_pin": "GPIO7", "miso_pin": "GPIO2", "cs_pin": "GPIO10", "hal_transfer_fn": "khal_spi_transfer", "hal_id": 0 }
   },
   "pwms": {
-    "MOTOR_PWM": { "mode": "c_hal", "hal_set_duty_fn": "khal_pwm_set_duty", "hal_id": 0 }
+    "MOTOR_PWM": { "mode": "c_hal", "pin": "GPIO3", "hal_set_duty_fn": "khal_pwm_set_duty", "hal_id": 0 }
   },
   "adcs": {
-    "TEMP_ADC": { "mode": "c_hal", "hal_read_fn": "khal_adc_read", "hal_id": 0 }
+    "TEMP_ADC": { "mode": "c_hal", "pin": "GPIO0", "hal_read_fn": "khal_adc_read", "hal_id": 0 }
   },
   "delay": { "mode": "c_hal", "hal_delay_ms_fn": "khal_delay_ms", "hal_delay_us_fn": "khal_delay_us" },
   "extern_symbols": [

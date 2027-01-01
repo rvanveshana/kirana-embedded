@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "board": "esp32c3_devkit",
+  "mcu": "ESP32-C3FH4",
+  "vendor": "Espressif",
+  "package": "QFN32",
+  "architecture": "RISC-V 32 IMC",
+  "target": "riscv32-freestanding-none",
+  "cpu": "generic_rv32",
+  "flash_kb": 4096,
+  "ram_kb": 320,
+  "max_clock_hz": 160000000,
+  "flash_tool": { "tool": "esptool", "chip": "esp32c3", "offset": "0x0" },
+  "interfaces": ["GPIO", "UART", "I2C", "SPI", "PWM (LEDC)", "ADC", "USB-Serial-JTAG", "Wi-Fi 2.4GHz", "BLE 5.0", "TWAI (CAN)"],
+  "pins": [
+    { "pin": "GPIO0",  "port": "GPIO", "base": "0x60004000", "bit": 0,  "functions": ["GPIO", "ADC1_CH0", "XTAL_32K_P", "PWM", "I2C", "SPI", "UART"] },
+    { "pin": "GPIO1",  "port": "GPIO", "base": "0x60004000", "bit": 1,  "functions": ["GPIO", "ADC1_CH1", "XTAL_32K_N", "PWM", "I2C", "SPI", "UART"] },
+    { "pin": "GPIO2",  "port": "GPIO", "base": "0x60004000", "bit": 2,  "functions": ["GPIO", "ADC1_CH2", "FSPIQ", "PWM", "I2C", "SPI", "UART"] },
+    { "pin": "GPIO3",  "port": "GPIO", "base": "0x60004000", "bit": 3,  "functions": ["GPIO", "ADC1_CH3", "PWM", "I2C", "SPI", "UART"] },
+    { "pin": "GPIO4",  "port": "GPIO", "base": "0x60004000", "bit": 4,  "functions": ["GPIO", "ADC1_CH4", "SPI2_HD", "I2C0_SDA", "PWM"] },
+    { "pin": "GPIO5",  "port": "GPIO", "base": "0x60004000", "bit": 5,  "functions": ["GPIO", "ADC2_CH0", "SPI2_WP", "I2C0_SCL", "PWM"] },
+    { "pin": "GPIO6",  "port": "GPIO", "base": "0x60004000", "bit": 6,  "functions": ["GPIO", "SPI2_CLK", "PWM", "I2C", "UART"] },
+    { "pin": "GPIO7",  "port": "GPIO", "base": "0x60004000", "bit": 7,  "functions": ["GPIO", "SPI2_MOSI", "PWM", "I2C", "UART"] },
+    { "pin": "GPIO8",  "port": "GPIO", "base": "0x60004000", "bit": 8,  "functions": ["GPIO", "ONBOARD_LED", "I2C0_SDA", "PWM"] },
+    { "pin": "GPIO9",  "port": "GPIO", "base": "0x60004000", "bit": 9,  "functions": ["GPIO", "BOOT_BTN", "I2C0_SCL", "PWM"] },
+    { "pin": "GPIO10", "port": "GPIO", "base": "0x60004000", "bit": 10, "functions": ["GPIO", "SPI2_CS", "PWM", "I2C", "UART"] },
+    { "pin": "GPIO18", "port": "GPIO", "base": "0x60004000", "bit": 18, "functions": ["GPIO", "USB_D-"] },
+    { "pin": "GPIO19", "port": "GPIO", "base": "0x60004000", "bit": 19, "functions": ["GPIO", "USB_D+"] },
+    { "pin": "GPIO20", "port": "GPIO", "base": "0x60004000", "bit": 20, "functions": ["GPIO", "UART0_RX", "PWM"] },
+    { "pin": "GPIO21", "port": "GPIO", "base": "0x60004000", "bit": 21, "functions": ["GPIO", "UART0_TX", "PWM"] }
+  ]
+}
