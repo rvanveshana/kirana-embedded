@@ -1,0 +1,709 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c10'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%2314b8a6'/%3E%3Cg stroke='%2314b8a6' stroke-width='4' stroke-linecap='round'%3E%3Cline x1='32' y1='8' x2='32' y2='16'/%3E%3Cline x1='32' y1='48' x2='32' y2='56'/%3E%3Cline x1='8' y1='32' x2='16' y2='32'/%3E%3Cline x1='48' y1='32' x2='56' y2='32'/%3E%3Cline x1='15' y1='15' x2='21' y2='21'/%3E%3Cline x1='43' y1='43' x2='49' y2='49'/%3E%3Cline x1='49' y1='15' x2='43' y2='21'/%3E%3Cline x1='21' y1='43' x2='15' y2='49'/%3E%3C/g%3E%3C/svg%3E"><title>ARM Cortex-M, RISC-V &amp; Bare-Metal Boot Internals &mdash; KiranaEmbedded</title><meta name="description" content="Step-by-step guide to microcontroller silicon, ARM Cortex-M and RISC-V internals, boot startup, linker scripts, and writing safe KiranaLang firmware."><meta name="author" content="Ravikirana Byadarahalli"><meta name="theme-color" content="#0a0c10"><meta name="robots" content="noindex, follow"><link rel="canonical" href="https://rvanveshana.github.io/kirana-embedded/latest/guides/topics-arm-riscv-cpu-and-boot/"><meta property="og:type" content="website"><meta property="og:site_name" content="KiranaEmbedded"><meta property="og:title" content="ARM Cortex-M, RISC-V &amp; Bare-Metal Boot Internals &mdash; KiranaEmbedded"><meta property="og:description" content="Step-by-step guide to microcontroller silicon, ARM Cortex-M and RISC-V internals, boot startup, linker scripts, and writing safe KiranaLang firmware."><meta property="og:url" content="https://rvanveshana.github.io/kirana-embedded/v0.1/guides/topics-arm-riscv-cpu-and-boot/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ARM Cortex-M, RISC-V &amp; Bare-Metal Boot Internals &mdash; KiranaEmbedded"><meta name="twitter:description" content="Step-by-step guide to microcontroller silicon, ARM Cortex-M and RISC-V internals, boot startup, linker scripts, and writing safe KiranaLang firmware."><script type="application/ld+json">{"author":{"@type":"Person","name":"Ravikirana Byadarahalli"},"@context":"https://schema.org","url":"https://rvanveshana.github.io/kirana-embedded/v0.1/guides/topics-arm-riscv-cpu-and-boot/","publisher":{"url":"https://rvanveshana.com","@type":"Organization","name":"RV Anveshana"},"description":"Step-by-step guide to microcontroller silicon, ARM Cortex-M and RISC-V internals, boot startup, linker scripts, and writing safe KiranaLang firmware.","@type":"TechArticle","headline":"ARM Cortex-M, RISC-V & Bare-Metal Boot Internals - KiranaEmbedded"}</script><style>:root{--bg:#0a0d12;--surface:#10151e;--surface2:#161e2c;--surface3:#1e293b;--border:#243044;--text:#e6edf3;--muted:#94a3b8;--accent:#0ea5e9;--accent-dark:#0d9488;--tok-kw:#ff7b72;--tok-str:#a5d6ff;--tok-num:#79c0ff;--tok-com:#8b949e;--tok-fn:#d2a8ff;--tok-ty:#ffa657;--tok-dec:#7ee787;}body.light{--bg:#fcfcfd;--surface:#ffffff;--surface2:#f3f6fa;--surface3:#e6ecf4;--border:#d4dde8;--text:#0f172a;--muted:#475569;--tok-kw:#cf222e;--tok-str:#0a3069;--tok-num:#0550ae;--tok-com:#6e7781;--tok-fn:#6f42c1;--tok-ty:#953800;--tok-dec:#116329;}*{box-sizing:border-box}html,body{margin:0;padding:0;max-width:100%;overflow-x:clip;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.72;scroll-behavior:smooth;-webkit-font-smoothing:antialiased}a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}img{max-width:100%;height:auto}header{position:sticky;top:0;z-index:50;height:58px;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--border);gap:10px}.brand-wrap{display:flex;align-items:center;gap:10px;min-width:0}.brand{font-weight:800;letter-spacing:-.01em;color:var(--accent);text-decoration:none;font-size:1.06rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-right{display:flex;align-items:center;gap:8px;flex-shrink:0}.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;text-decoration:none;flex-shrink:0}.icon-btn:hover{border-color:var(--accent);color:var(--accent)}.menu-btn{display:none}.search-trigger{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.85rem}.search-trigger:hover{border-color:var(--accent);color:var(--text)}.search-trigger kbd{font-size:.7rem;padding:1px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface)}select.ver{height:34px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:0 8px;font-size:.84rem;cursor:pointer;max-width:98px}.ver-banner{background:#422006;color:#fef3c7;border-bottom:1px solid #92400e;text-align:center;padding:8px 14px;font-size:.86rem}.ver-banner a{color:#fde68a;font-weight:700}.layout{display:flex;align-items:flex-start;width:100%;min-height:calc(100vh - 58px)}aside.sidebar{width:278px;flex-shrink:0;position:sticky;top:58px;height:calc(100vh - 58px);background:var(--surface);border-right:1px solid var(--border);padding:14px 14px 28px;overflow-y:auto}aside.sidebar h3{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:18px 0 6px;padding:6px 10px 2px;border-top:1px solid var(--border)}aside.sidebar h3:first-child{margin-top:2px;border-top:none}aside.sidebar a{display:block;padding:6px 10px;border-radius:6px;border-left:2px solid transparent;color:var(--text);text-decoration:none;font-size:.88rem;line-height:1.4;margin:1px 0}aside.sidebar a:hover{background:var(--surface2);color:var(--accent)}aside.sidebar a.active{background:var(--surface2);color:var(--accent);border-left-color:var(--accent);font-weight:650}main{flex:1;min-width:0;max-width:860px;padding:28px 40px 44px;margin:0 auto}.breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);margin-bottom:14px}.breadcrumb a{color:var(--muted);text-decoration:none}.breadcrumb a:hover{color:var(--accent)}.breadcrumb .bc-sep{opacity:.55}main h1{font-size:2.05rem;line-height:1.22;letter-spacing:-.02em;margin:0 0 14px}main h2,main h3,section.api-card,div.method-item{scroll-margin-top:76px}main h2{font-size:1.38rem;margin:2.2rem 0 .85rem;padding-bottom:7px;border-bottom:1px solid var(--border);letter-spacing:-.01em}main h3{font-size:1.1rem;margin:1.55rem 0 .6rem}main h4{font-size:.96rem;margin:1.2rem 0 .45rem}main p{margin:.75rem 0}main ul,main ol{padding-left:1.4rem;margin:.7rem 0}main li{margin:.32rem 0}main blockquote{margin:14px 0;padding:8px 16px;border-left:3px solid var(--border);color:var(--muted);background:var(--surface)}nav.toc{width:236px;flex-shrink:0;padding:18px 16px 14px;border-left:1px solid var(--border);font-size:.82rem;position:sticky;top:58px;height:calc(100vh - 58px);display:flex;flex-direction:column;overflow:hidden}.toc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}.toc-scroll h3{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 10px}.toc-scroll>a{display:block;padding:4px 0 4px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;transition:color .15s,border-color .15s}.toc-scroll>a.toc-h3{padding-left:20px}.toc-scroll>a:hover{color:var(--text)}.toc-scroll>a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}.badge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}.badge-link{display:inline-flex;line-height:1}.badge-link img{height:22px;border-radius:4px}.doc-figure{margin:18px 0;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;text-align:center}.doc-figure img{border-radius:6px;display:block;margin:0 auto}.doc-figure figcaption{margin-top:8px;font-size:.82rem;color:var(--muted)}.mermaid-card{margin:16px 0;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow-x:auto;text-align:center}.api-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.api-header h1{margin:0}.api-index{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:16px 0 22px}.api-index-lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}.api-index-chips{display:flex;flex-wrap:wrap;gap:7px}.api-chip{display:inline-block;padding:3px 9px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:var(--text);text-decoration:none}.api-chip:hover{border-color:var(--accent);color:var(--accent)}.kind-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.07em;vertical-align:middle}.kind-mod{background:rgba(20,184,166,.16);color:#2dd4bf;border:1px solid rgba(20,184,166,.4)}body.light .kind-mod{color:#0f766e}.kind-cls{background:rgba(245,158,11,.16);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}body.light .kind-cls{color:#b45309}.kind-mth{background:rgba(99,102,241,.16);color:#818cf8;border:1px solid rgba(99,102,241,.4)}body.light .kind-mth{color:#4338ca}.kind-fn{background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.4)}body.light .kind-fn{color:#047857}.api-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 22px;margin:18px 0;overflow-x:auto}.sig{font-family:ui-monospace,Consolas,monospace;font-size:.95rem;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.sig-sm{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sig-call{display:inline;word-break:break-word}.anchor-link{margin-left:auto;color:var(--muted);text-decoration:none;font-size:.85rem;opacity:.45;padding:0 4px}.anchor-link:hover{opacity:1;color:var(--accent)}.method-item{border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0;padding:13px 16px;margin:14px 0}.sym-name{color:var(--tok-fn);font-weight:700}.arg-name{color:var(--text);font-weight:600}.arg-punct{color:var(--muted)}.arg-def{color:var(--tok-num)}.kw{color:var(--tok-kw);font-weight:700}.ty{color:var(--tok-ty);font-weight:600}.arr{color:var(--muted)}.base-cls{color:var(--tok-ty)}.kdoc-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.badge-since{display:inline-block;background:rgba(20,184,166,.16);color:#5eead4;border:1px solid rgba(20,184,166,.4);padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600}body.light .badge-since{background:#f0fdfa;color:#0f766e;border-color:#99f6e4}.badge-dep{display:inline-block;background:#7f1d1d;color:#fecaca;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600}.kdoc-summary p{margin:.45rem 0 .85rem}.kdoc-sec h4{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 6px}.kdoc-ret{display:flex;align-items:baseline;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:.9rem}.ret-lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);flex-shrink:0}.err-ty{color:var(--tok-kw)}.kdoc-see{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:.84rem;color:var(--muted)}.kdoc-see-lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.callout{border-left:4px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0;padding:11px 15px;margin:14px 0}.callout p{margin:.35rem 0}.callout-title{font-weight:800;font-size:.72rem;letter-spacing:.08em;margin-bottom:4px;color:var(--accent)}.callout-warning{border-left-color:#f59e0b}.callout-warning .callout-title{color:#f59e0b}.callout-important{border-left-color:#a855f7}.callout-important .callout-title{color:#a855f7}.callout-tip{border-left-color:#10b981}.callout-tip .callout-title{color:#10b981}.code-wrap{position:relative;margin:14px 0;max-width:100%}.code-lang{position:absolute;top:6px;left:12px;font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}pre{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:28px 14px 14px;overflow-x:auto;font-size:.85rem;line-height:1.58;max-width:100%}.copy-btn{position:absolute;top:6px;right:8px;background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:.72rem;cursor:pointer}.copy-btn:hover{color:var(--text);border-color:var(--accent)}code{display:inline-block;max-width:100%;line-height:1.45;vertical-align:baseline;overflow-wrap:anywhere;background:rgba(20,184,166,.12);color:#5eead4;border:1px solid rgba(20,184,166,.26);padding:1px 6px;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.85em;font-weight:500}body.light code{background:#eefcf9;color:#0f766e;border-color:#b2f5ea}pre code,body.light pre code{display:inline;max-width:none;line-height:inherit;background:none;color:inherit;border:none;padding:0;font-weight:400}.tok-kw{color:var(--tok-kw);font-weight:600}.tok-str{color:var(--tok-str)}.tok-num{color:var(--tok-num)}.tok-com{color:var(--tok-com);font-style:italic}.tok-fn{color:var(--tok-fn)}.tok-ty{color:var(--tok-ty)}.tok-dec{color:var(--tok-dec)}.table-wrap{overflow-x:auto;margin:14px 0;max-width:100%;border:1px solid var(--border);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:.9rem}thead th{background:var(--surface3);color:var(--text);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:10px 12px;text-align:left;border-bottom:2px solid var(--accent)}tbody td{padding:9px 12px;border-top:1px solid var(--border);vertical-align:top}tbody tr:nth-child(even){background:rgba(255,255,255,.02)}body.light tbody tr:nth-child(even){background:#f8fafc}tbody tr:hover{background:rgba(20,184,166,.06)}tbody td:first-child code{color:var(--accent);font-weight:600;background:rgba(20,184,166,.1);border-color:rgba(20,184,166,.3)}.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:36px}.pager-card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 15px;text-decoration:none;color:var(--text)}.pager-card small{display:block;color:var(--muted);font-size:.76rem}.pager-card.right{text-align:right}.pager-card:hover{border-color:var(--accent)}#search-modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-start;justify-content:center;padding:70px 14px 20px;z-index:100}#search-modal.open{display:flex}.search-box{width:100%;max-width:580px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 20px 48px rgba(0,0,0,.45)}.search-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}.search-head input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:.96rem}#search-hits{max-height:380px;overflow-y:auto;padding:8px}#search-hits a{display:block;padding:8px 10px;border-radius:7px;color:var(--text);text-decoration:none}#search-hits a:hover{background:var(--surface2)}#search-hits .s-kind{margin-left:8px;font-size:.7rem;font-weight:700;text-transform:uppercase;color:var(--accent)}#search-hits small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}.s-empty{padding:14px;color:var(--muted);font-size:.88rem;text-align:center}#nav-overlay{display:none;position:fixed;inset:58px 0 0 0;background:rgba(0,0,0,.5);z-index:55}#nav-overlay.open{display:block}footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem;line-height:1.6}.footer-custom{margin-top:8px}@media(max-width:1120px){nav.toc{display:none}}@media(max-width:820px){.menu-btn{display:inline-flex}.search-label,.search-trigger kbd{display:none}.search-trigger{width:34px;padding:0;justify-content:center}header{padding:0 10px;gap:6px}.top-right{gap:6px}aside.sidebar{display:none;position:fixed;top:58px;left:0;bottom:0;width:278px;max-width:84vw;z-index:60}aside.sidebar.open{display:block}main{padding:18px 14px;width:100%}main h1{font-size:1.6rem}.pager{grid-template-columns:1fr}}body:not(.light) .ko-logo-light{display:none}body.light .ko-logo-dark{display:none}@keyframes ko-rot{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}@keyframes ko-rot-rev{0%{transform:rotate(360deg)}100%{transform:rotate(0deg)}}@keyframes ko-marquee{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-33.333%,0,0)}}.ko-gallery{position:relative;margin:42px 0 18px;border-radius:18px;background:#080a0f;color:#f1f5f9;border:1px solid #1e293b;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.28)}.ko-horizon{position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#f59e0b 35%,#14b8a6 65%,transparent);opacity:.9}.ko-nebula{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 0%,rgba(245,158,11,.13),transparent 68%),radial-gradient(50% 50% at 50% 100%,rgba(20,184,166,.12),transparent 70%);pointer-events:none}.ko-wrap{position:relative;z-index:1;padding:34px 28px 26px;text-align:center}.ko-hdr{margin-bottom:26px}.ko-eyebrow{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.2em;color:#5eead4;margin-bottom:6px}.ko-hdr h2{margin:0!important;padding:0!important;border:none!important;font-size:1.38rem;font-weight:700;color:#f8fafc;letter-spacing:-.01em}.ko-orbit-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;max-width:680px;margin:0 auto}.ko-hero-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px;padding:24px 18px;border-radius:16px;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(245,158,11,.16),transparent 70%),rgba(17,22,33,.82);border:1px solid rgba(148,163,184,.18);text-decoration:none;color:#f8fafc;overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;transform-style:preserve-3d}.ko-hero-tile:hover{border-color:rgba(245,158,11,.55);box-shadow:0 16px 38px rgba(0,0,0,.45),0 0 28px rgba(245,158,11,.14)}.ko-rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.ko-ring{position:absolute;border-radius:50%;border:1px solid rgba(148,163,184,.13)}.ko-ring.r1{width:118px;height:118px;animation:ko-rot 18s linear infinite}.ko-ring.r2{width:168px;height:168px;border-style:dashed;border-color:rgba(94,234,212,.14);animation:ko-rot-rev 28s linear infinite}.ko-ring i{position:absolute;top:-3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#f59e0b;box-shadow:0 0 10px #f59e0b}.ko-ring.r2 i{background:#14b8a6;box-shadow:0 0 10px #14b8a6;width:5px;height:5px;top:-2.5px}.ko-core{position:relative;z-index:2;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 30% 30%,rgba(30,41,59,.95),rgba(9,11,16,.98));border:1px solid rgba(255,255,255,.14);box-shadow:0 0 30px rgba(20,184,166,.22);margin-bottom:14px;transition:transform .22s ease,box-shadow .22s ease}.ko-hero-tile:hover .ko-core{transform:scale(1.07);box-shadow:0 0 38px rgba(245,158,11,.35)}.ko-emblem{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}.ko-brand{position:relative;z-index:2;font-size:1.12rem;font-weight:700;letter-spacing:-.01em;color:#f8fafc}.ko-tier-tag{position:relative;z-index:2;margin-top:5px;font-size:.6rem;font-weight:800;letter-spacing:.16em;color:#fbbf24}.ko-open-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px;padding:24px 18px;border-radius:16px;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(20,184,166,.13),transparent 70%),rgba(15,20,30,.45);border:1px dashed rgba(148,163,184,.28);text-decoration:none;color:#cbd5e1;transition:border-color .2s,color .2s,background .2s}.ko-open-tile:hover{border-color:#5eead4;color:#f8fafc;background:rgba(20,184,166,.07)}.ko-plus{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:300;color:#5eead4;border:1px solid rgba(94,234,212,.35);margin-bottom:12px;transition:transform .2s,box-shadow .2s}.ko-open-tile:hover .ko-plus{transform:rotate(90deg) scale(1.06);box-shadow:0 0 20px rgba(20,184,166,.35)}.ko-open-tile strong{font-size:1rem;font-weight:700;color:#f8fafc}.ko-open-sub{margin-top:4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}.ko-gold-wrap,.ko-backers-wrap{margin-top:22px}.ko-sub-lbl{font-size:.63rem;font-weight:800;letter-spacing:.16em;color:#64748b;margin-bottom:10px}.ko-gold-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;max-width:680px;margin:0 auto}.ko-gold-tile{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border-radius:11px;background:rgba(17,22,33,.75);border:1px solid rgba(148,163,184,.14);color:#e2e8f0;text-decoration:none;font-size:.88rem;font-weight:600;transition:border-color .16s,transform .16s}.ko-gold-tile:hover{border-color:#5eead4;transform:translateY(-1px)}.ko-gold-logo{max-height:24px;max-width:90px;object-fit:contain}.ko-mono{font-weight:800;font-size:1.1rem;color:#5eead4}.ko-mono-sm{font-weight:800;font-size:.8rem;color:#5eead4}.ko-marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}.ko-marquee-track{display:flex;width:max-content;gap:12px;animation:ko-marquee 24s linear infinite}.ko-marquee:hover .ko-marquee-track{animation-play-state:paused}.ko-backer{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(17,22,33,.85);border:1px solid rgba(148,163,184,.16);color:#e2e8f0;text-decoration:none;font-size:.8rem;font-weight:600;white-space:nowrap}.ko-backer:hover{border-color:#fbbf24}.ko-av,.ko-av-t{width:20px;height:20px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:.64rem;font-weight:800;background:rgba(245,158,11,.18);color:#fbbf24}.ko-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(148,163,184,.14)}.ko-act{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:999px;font-size:.8rem;font-weight:600;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}.ko-act:hover{transform:translateY(-1px)}.ko-act-warm{background:rgba(245,158,11,.14);color:#fde68a!important;border:1px solid rgba(245,158,11,.42)}.ko-act-warm:hover{background:rgba(245,158,11,.24)}.ko-act-ghost{background:rgba(255,255,255,.04);color:#cbd5e1!important;border:1px solid rgba(148,163,184,.22)}.ko-act-ghost:hover{border-color:#5eead4;color:#f8fafc!important}.ko-rail{flex-shrink:0;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}.ko-rail-lbl{font-size:.64rem;font-weight:800;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}.ko-rail-tile{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 10px;border-radius:12px;background:#0a0d14;border:1px solid #1e293b;text-decoration:none;color:#f8fafc;transition:border-color .18s,transform .18s,box-shadow .18s}.ko-rail-tile.active{display:flex}.ko-rail-tile:hover{border-color:rgba(245,158,11,.55);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.28)}.ko-rail-orb{width:44px;height:44px;border-radius:50%;padding:7px;background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}.ko-rail-logo{max-width:100%;max-height:100%;object-fit:contain}.ko-rail-tile strong{font-size:.86rem;font-weight:700;color:#f8fafc}.ko-rail-tier{font-size:.58rem;font-weight:800;letter-spacing:.13em;color:#fbbf24}.ko-rail-dots{display:flex;justify-content:center;gap:5px;margin-top:7px}.ko-rail-dot{width:14px;height:3px;border-radius:3px;border:none;background:var(--border);cursor:pointer;padding:0}.ko-rail-dot.active{background:var(--accent);width:22px}.ko-rail-join{display:block;margin-top:8px;text-align:center;font-size:.73rem;font-weight:600;color:var(--muted)!important;text-decoration:none;padding:5px 8px;border-radius:8px;border:1px solid var(--border);transition:color .15s,border-color .15s}.ko-rail-join:hover{color:var(--accent)!important;border-color:var(--accent)}.ko-mob{display:none;margin-top:26px;padding:12px 14px;border-radius:12px;background:#0a0d14;color:#f8fafc;border:1px solid #1e293b;align-items:center;justify-content:space-between;gap:10px}.ko-mob-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f8fafc;min-width:0}.ko-mob-brand small{display:block;font-size:.58rem;letter-spacing:.12em;color:#5eead4;font-weight:800}.ko-mob-brand strong{font-size:.88rem}.ko-mob-logo{width:30px;height:30px;object-fit:contain;flex-shrink:0}.ko-mob-btn{padding:6px 12px;border-radius:999px;background:rgba(245,158,11,.16);color:#fde68a!important;border:1px solid rgba(245,158,11,.42);font-size:.75rem;font-weight:700;text-decoration:none;white-space:nowrap}@media(max-width:1120px){.ko-mob{display:flex}}@media(prefers-reduced-motion:reduce){.ko-ring,.ko-marquee-track{animation:none!important}}</style></head><body><header><div class="brand-wrap"><button class="icon-btn menu-btn" onclick="toggleMenu()" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><a class="brand" href="../../">KiranaEmbedded</a></div><div class="top-right"><button class="search-trigger" onclick="openSearch()" aria-label="Search docs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span class="search-label">Search...</span><kbd>Ctrl K</kbd></button><select class="ver" aria-label="Documentation version" onchange="location.href=this.value"><option value="../../../latest/">latest</option><option value="../../../v0.1/" selected>v0.1</option></select><a class="icon-btn" href="https://github.com/rvanveshana/kirana-embedded" target="_blank" rel="noopener" aria-label="GitHub Repository" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a><button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle color theme" title="Toggle theme"><svg id="ico-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg id="ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></header><div class="ver-banner">You are viewing archived documentation for <strong>v0.1</strong>. <a href="../../../latest/guides/topics-arm-riscv-cpu-and-boot/">Switch to Latest &rarr;</a></div><div id="nav-overlay" onclick="toggleMenu()"></div><div id="search-modal" onclick="if(event.target===this)closeSearch()"><div class="search-box"><div class="search-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="qm" type="search" placeholder="Search guides, classes, functions..." oninput="runSearch(this.value)"><button class="icon-btn" onclick="closeSearch()" aria-label="Close search">&times;</button></div><div id="search-hits"><div class="s-empty">Type to search guides, classes, methods, and functions...</div></div></div></div><div class="layout"><aside class="sidebar"><h3>Overview</h3>
+<a href="../../">Home</a>
+<h3>Tutorials</h3>
+<a href="../../guides/tutorials-01-microcontrollers-from-zero/">Tutorial 1: Microcontrollers from Zero</a>
+<a href="../../guides/tutorials-02-blink-and-uart-console/">Tutorial 2: Blink and UART Console</a>
+<a href="../../guides/tutorials-03-i2c-sensor-and-oled-display/">Tutorial 3: I2C Sensor and OLED Display</a>
+<a href="../../guides/tutorials-04-freertos-and-wifi-ble/">Tutorial 4: FreeRTOS and Wi-Fi/BLE</a>
+<h3>How-to Guides</h3>
+<a href="../../guides/how-to-add-a-custom-board/">How to Add a Custom Board</a>
+<a href="../../guides/how-to-flash-and-debug-hardware/">How to Flash and Debug Hardware</a>
+<a href="../../guides/how-to-integrate-freertos-tinyusb-espidf/">How to Integrate FreeRTOS, TinyUSB, and ESP-IDF</a>
+<a href="../../guides/how-to-use-spi-flash-and-modbus/">How to Use SPI Flash and Modbus RTU</a>
+<h3>Topic Guides</h3>
+<a class="active" href="../../guides/topics-arm-riscv-cpu-and-boot/">ARM Cortex-M, RISC-V &amp; Bare-Metal Boot Internals</a>
+<a href="../../guides/topics-clocks-mmio-dma-and-power/">Clocks, Memory-Mapped I/O (MMIO), DMA &amp; Low-Power Modes</a>
+<a href="../../guides/topics-how-kirana-embedded-works/">How the KiranaEmbedded Library Works</a>
+<a href="../../guides/topics-interface-gpio-and-interrupts/">GPIO, Digital Signals &amp; Electrical Basics</a>
+<a href="../../guides/topics-interface-i2c/">I2C Bus Explained (2-Wire Multi-Device Protocol)</a>
+<a href="../../guides/topics-interface-i2s-can-sdio-and-1wire/">Audio &amp; Specialized Buses: I2S, CAN, SDIO &amp; 1-Wire</a>
+<a href="../../guides/topics-interface-pwm-adc-and-timers/">PWM, ADC Analog Inputs &amp; Hardware Timers</a>
+<a href="../../guides/topics-interface-spi/">SPI Bus Explained (High-Speed 4-Wire Full-Duplex)</a>
+<a href="../../guides/topics-interface-uart-and-rs485/">UART, Serial Consoles &amp; RS-485 / Modbus RTU</a>
+<a href="../../guides/topics-interface-usb/">USB Explained (TinyUSB, Virtual Serial CDC &amp; HID)</a>
+<a href="../../guides/topics-interface-wifi-ble-and-radio/">Wireless Interfaces: Wi-Fi, BLE GATT &amp; Radio Stacks</a>
+<a href="../../guides/topics-peripherals-and-buses-deep-dive/">Peripherals and Buses Deep Dive</a>
+<a href="../../guides/topics-rtos-and-freertos-internals/">RTOS &amp; FreeRTOS Internals (From Zero to Multi-Task Firmware)</a>
+<a href="../../guides/topics-zero-gc-embedded-architecture/">Zero-GC Embedded Architecture</a>
+<h3>Reference</h3>
+<a href="../../guides/reference-board-map-schema/">Board Map and Catalog Schema Reference</a>
+<a href="../../guides/reference-boards-catalog/">Supported Boards Reference</a>
+<a href="../../guides/reference-drivers-api/">Drivers API Reference</a>
+<a href="../../guides/reference-hal-c-api/">HAL C API Reference</a>
+<h3>API Reference</h3>
+<a href="../../api/display-ssd1306/">display.ssd1306</a>
+<a href="../../api/protocol-modbus-rtu/">protocol.modbus_rtu</a>
+<a href="../../api/sensors-bme280/">sensors.bme280</a>
+<a href="../../api/sensors-mpu6050/">sensors.mpu6050</a>
+<a href="../../api/storage-w25q-flash/">storage.w25q_flash</a></aside><main><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../">Home</a><span class="bc-sep">/</span><span>Topic Guides</span><span class="bc-sep">/</span><strong>ARM Cortex-M, RISC-V &amp; Bare-Metal Boot Internals</strong></nav><h1>ARM Cortex-M, RISC-V &amp; Bare-Metal Boot Internals</h1>
+<p>Step-by-step guide to microcontroller silicon, ARM Cortex-M and RISC-V internals, boot startup, linker scripts, and writing safe KiranaLang firmware.</p>
+<p>When you write code for a laptop or server, an operating system hides the CPU, memory layout, and boot sequence behind layers of abstraction. On a microcontroller, there is no operating system standing between your firmware and the silicon—unless you choose to link an RTOS like FreeRTOS. Understanding what lives inside the chip, how instructions execute, and what happens in the first microseconds after power-on lets you read any datasheet, size stacks with confidence, and avoid subtle crashes.</p>
+<p>This guide walks from the silicon die up to everyday KiranaLang firmware decisions, grounded in the real boards, startup files, linker scripts, and HAL headers shipped in <code>kirana-embedded</code>.</p>
+<hr/>
+<h2 id="1-inside-a-microcontroller-silicon-die">1. Inside a Microcontroller Silicon Die</h2>
+<p>A microcontroller (MCU) puts an entire computer on a single millimeter-scale piece of silicon:</p>
+<ul>
+<li><strong>CPU Core</strong>: Fetches machine instructions from memory, decodes what operation they specify, and executes them using its ALU (Arithmetic Logic Unit) and small bank of ultra-fast internal storage cells called <strong>registers</strong>. Higher-tier cores add a hardware <strong>FPU</strong> (Floating-Point Unit) and <strong>L1 caches</strong>.</li>
+<li><strong>Flash Memory (Non-Volatile)</strong>: Holds your compiled firmware instructions (<code>.text</code>), read-only constants and strings (<code>.rodata</code>), vector tables, and the initial values of global variables. Flash retains its bits when power is removed, but cannot be written like normal RAM and is slower than the CPU clock—modern MCUs add Flash wait states and small prefetch buffers to keep the core fed.</li>
+<li><strong>SRAM (Volatile)</strong>: Static Random-Access Memory holds live runtime state: mutable global variables (<code>.data</code>, <code>.bss</code>), the <strong>call stack</strong>, fixed buffers (<code>array[u8, N]</code>), and RTOS task stacks. SRAM reads and writes in a single CPU cycle, but wakes up filled with unpredictable electrical noise whenever power is lost.</li>
+<li><strong>Clock Tree &amp; PLL</strong>: Every transistor flip is paced by a clock signal. Chips boot on a built-in RC oscillator (typically 8–24 MHz), then switch to an external quartz crystal (<code>crystal_hz</code>) multiplied by a Phase-Locked Loop (PLL) to reach <code>sysclk_hz</code>—from 48 MHz on <code>ch32v003_evt</code> and <code>samd21_zero</code> up to 480 MHz on <code>stm32h743_nucleo</code>.</li>
+<li><strong>Bus Matrix (AHB / AXI &amp; APB)</strong>: Internal highways connecting masters (CPU core, DMA controllers) to slaves (Flash, SRAM, peripherals). Fast buses (<strong>AHB</strong> on Cortex-M0+/M4, <strong>AXI</strong> on Cortex-M7) carry instruction fetches and SRAM traffic at full speed; a bridge steps down to lower-power <strong>APB</strong> buses for slower peripherals like UART, I2C, and timers. A crossbar matrix lets the CPU execute from Flash while a DMA engine streams data into SRAM simultaneously.</li>
+<li><strong>Peripherals (Memory-Mapped I/O)</strong>: Hardware blocks for GPIO, UART, I2C, SPI, PWM, ADC, timers, and radios. Each peripheral exposes control and data <strong>registers</strong> at fixed addresses on the bus. Writing a bit to address <code>0x40020818</code> on an STM32F411 does not store a number in RAM—it electrically drives pin <code>PC13</code> high or low.</li>
+<li><strong>Interrupt Controller</strong>: Watches peripheral signals (e.g., &quot;UART received a byte&quot;, &quot;timer expired&quot;) and pauses normal code to jump immediately to an Interrupt Service Routine (ISR). ARM Cortex-M uses the <strong>NVIC</strong>; RISC-V chips use a <strong>PLIC</strong> or <strong>CLIC/PFIC</strong>.</li>
+</ul>
+<div class="mermaid-card"><div class="mermaid">flowchart TD
+  Clock[&quot;Clock Tree &amp; PLL (crystal_hz -&gt; sysclk_hz)&quot;] --&gt; CPU
+  Clock --&gt; PeriphBridge
+
+  subgraph Die[&quot;Microcontroller Silicon Die&quot;]
+    CPU[&quot;CPU Core (Registers, ALU, Pipeline, Optional FPU/Cache)&quot;]
+    IRQ[&quot;Interrupt Controller (NVIC on ARM / PLIC or CLIC on RISC-V)&quot;]
+    DMA[&quot;DMA Engine (Background Memory Transfers)&quot;]
+    Bus[&quot;High-Speed Bus Matrix (AHB / AXI Crossbar)&quot;]
+    Flash[&quot;Flash Memory (Non-Volatile: Code, Constants, Vector Table)&quot;]
+    SRAM[&quot;SRAM (Volatile: .data, .bss, Call Stack, Buffers)&quot;]
+    PeriphBridge[&quot;Peripheral Bus Bridge (APB / Peripheral Bus)&quot;]
+    GPIO[&quot;GPIO Ports (Digital Pins)&quot;]
+    Serial[&quot;Serial Buses (UART, I2C, SPI)&quot;]
+    Analog[&quot;Timers, PWM &amp; ADC&quot;]
+
+    IRQ --&gt;|&quot;Preempt / Vector&quot;| CPU
+    CPU &lt;--&gt;|&quot;I-Bus &amp; D-Bus&quot;| Bus
+    DMA &lt;--&gt; Bus
+    Bus &lt;--&gt; Flash
+    Bus &lt;--&gt; SRAM
+    Bus &lt;--&gt; PeriphBridge
+    PeriphBridge &lt;--&gt; GPIO
+    PeriphBridge &lt;--&gt; Serial
+    PeriphBridge &lt;--&gt; Analog
+    Serial -.-&gt;|&quot;IRQ Lines&quot;| IRQ
+    Analog -.-&gt;|&quot;IRQ Lines&quot;| IRQ
+  end</div></div>
+<hr/>
+<h2 id="2-arm-cortex-m-architecture">2. ARM Cortex-M Architecture</h2>
+<p>Five of the eight boards in <code>kirana-embedded</code> run 32-bit ARM Cortex-M cores:</p>
+<ul>
+<li><strong>STM32F411 BlackPill</strong> (<code>boards/stm32/stm32f411_blackpill</code>): Cortex-M4F, 100 MHz, 512 KiB Flash / 128 KiB SRAM</li>
+<li><strong>STM32H743 Nucleo</strong> (<code>boards/stm32/stm32h743_nucleo</code>): Cortex-M7F, 480 MHz, 2 MiB Flash / 512 KiB AXI SRAM</li>
+<li><strong>Raspberry Pi Pico</strong> (<code>boards/rp2040/pico</code>): Dual Cortex-M0+, 125 MHz configured (133 MHz max), 2 MiB XIP Flash / 264 KiB SRAM</li>
+<li><strong>Nordic nRF52840-DK</strong> (<code>boards/nrf52/nrf52840_dk</code>): Cortex-M4F, 64 MHz, 1 MiB Flash / 256 KiB SRAM</li>
+<li><strong>Microchip SAMD21 Zero</strong> (<code>boards/samd/samd21_zero</code>): Cortex-M0+, 48 MHz, 256 KiB Flash / 32 KiB SRAM</li>
+</ul>
+<p>All five share the same freestanding startup file (<code>arch/cortex_m/startup_cm.c</code>), the same Zig cross-compilation target (<code>thumb-freestanding-eabi</code>), and the same programmer&#39;s model.</p>
+<h3 id="core-registers-r0-r15-and-xpsr">Core Registers (<code>R0–R15</code> and <code>xPSR</code>)</h3>
+<p>A Cortex-M CPU cannot add two numbers directly inside SRAM. It loads values from SRAM into 32-bit <strong>core registers</strong>, computes on them, and stores the result back. Think of registers as a tiny, instant workbench right beside the ALU:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Register</th>
+<th>Alias</th>
+<th>Role</th>
+</tr></thead><tbody>
+<tr>
+<td><code>R0–R3</code></td>
+<td>Argument / scratch</td>
+<td>Pass the first 4 function arguments and return values (<code>R0</code>). Automatically saved by hardware on interrupt entry.</td>
+</tr>
+<tr>
+<td><code>R4–R11</code></td>
+<td>Callee-saved</td>
+<td>Hold local variables across function calls. Any function that uses them must push them onto the stack and restore them before returning.</td>
+</tr>
+<tr>
+<td><code>R12</code></td>
+<td><code>IP</code></td>
+<td>Intra-procedure scratch register. Automatically saved by hardware on interrupt entry.</td>
+</tr>
+<tr>
+<td><code>R13</code></td>
+<td><code>SP</code></td>
+<td><strong>Stack Pointer</strong>—points to the top of the current call stack in SRAM (grows downward toward lower addresses). Cortex-M actually has two banked stack pointers: <strong>MSP</strong> (Main Stack Pointer, used at boot and in interrupts) and <strong>PSP</strong> (Process Stack Pointer, used by FreeRTOS tasks).</td>
+</tr>
+<tr>
+<td><code>R14</code></td>
+<td><code>LR</code></td>
+<td><strong>Link Register</strong>—holds the return address when a function is called with <code>BL</code> (Branch with Link). On interrupt entry, hardware loads a special <code>EXC_RETURN</code> sentinel into <code>LR</code> so returning from an ISR automatically restores the interrupted context.</td>
+</tr>
+<tr>
+<td><code>R15</code></td>
+<td><code>PC</code></td>
+<td><strong>Program Counter</strong>—address of the next instruction to fetch and execute.</td>
+</tr>
+<tr>
+<td><code>xPSR</code></td>
+<td>Status</td>
+<td>Combined <strong>Program Status Register</strong>: ALU condition flags (<code>N</code> negative, <code>Z</code> zero, <code>C</code> carry, <code>V</code> overflow), currently active interrupt number (<code>IPSR</code>), and Thumb execution state bit (<code>EPSR.T</code>).</td>
+</tr>
+</tbody></table></div>
+<h3 id="thumb-2-instruction-set-cortex-m0-vs-m4f-vs-m7">Thumb-2 Instruction Set &amp; Cortex-M0+ vs. M4F vs. M7</h3>
+<p>Older ARM processors switched between 32-bit &quot;ARM mode&quot; and 16-bit &quot;Thumb mode.&quot; Cortex-M cores execute <strong>only Thumb / Thumb-2</strong> instructions (always in Thumb state, which is why every function address in a Cortex-M vector table has its lowest bit set to <code>1</code>).</p>
+<ul>
+<li><strong>Thumb-2</strong> mixes compact <strong>16-bit instructions</strong> (for common moves, adds, loops, and branches) with <strong>32-bit instructions</strong> (for wide immediates, bitfields, and floating-point math) in the same instruction stream with zero mode-switching overhead. That density is why KiranaLang&#39;s <code>01_blink_uart_cli</code> compiles to just <strong>660–708 bytes</strong> on Cortex-M0+ and Cortex-M4F under <code>ReleaseSmall</code>.</li>
+</ul>
+<p>The three Cortex-M tiers in <code>kirana-embedded</code> trade silicon area and power for compute throughput:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Feature</th>
+<th>Cortex-M0+ (<code>samd21_zero</code>, <code>rp2040_pico</code>)</th>
+<th>Cortex-M4F (<code>stm32f411</code>, <code>nrf52840</code>)</th>
+<th>Cortex-M7F (<code>stm32h743</code>)</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Instruction Set</strong></td>
+<td>ARMv6-M (mostly 16-bit Thumb, ~56 instructions)</td>
+<td>ARMv7E-M (full Thumb-2 + DSP SIMD + saturated math)</td>
+<td>ARMv7E-M (full Thumb-2 + DSP SIMD)</td>
+</tr>
+<tr>
+<td><strong>Pipeline</strong></td>
+<td>2-stage (very low power, minimal branch penalty)</td>
+<td>3-stage with branch speculation</td>
+<td>6-stage superscalar (dual-issue: executes 2 instructions/cycle)</td>
+</tr>
+<tr>
+<td><strong>Hardware Divide</strong></td>
+<td>No (emulated in software library!)</td>
+<td>Yes (<code>SDIV</code> / <code>UDIV</code>)</td>
+<td>Yes (<code>SDIV</code> / <code>UDIV</code>)</td>
+</tr>
+<tr>
+<td><strong>Hardware FPU</strong></td>
+<td>None (all <code>f32</code>/<code>f64</code> emulated in software)</td>
+<td>Single-precision <code>f32</code> (<code>FPv4-SP</code>)</td>
+<td>Single- &amp; double-precision <code>f32</code>/<code>f64</code> (<code>FPv5-DP</code>)</td>
+</tr>
+<tr>
+<td><strong>Caches / TCM</strong></td>
+<td>None (RP2040 adds external XIP cache &amp; dual M0+ cores)</td>
+<td>Flash prefetch / ART accelerator (no L1 data cache)</td>
+<td>L1 I-Cache &amp; D-Cache (16 KiB each on H743) + Tightly Coupled Memory</td>
+</tr>
+<tr>
+<td><strong>Kirana <code>optimize</code> flag</strong></td>
+<td><code>ReleaseSmall</code> (660–664 B CLI <code>.bin</code>)</td>
+<td><code>ReleaseSmall</code> (684–708 B CLI <code>.bin</code>)</td>
+<td><code>ReleaseFast</code> (3,128 B CLI <code>.bin</code>, favors speed over size)</td>
+</tr>
+</tbody></table></div>
+<blockquote><strong>Why RP2040 has two M0+ cores</strong>: Even though a single Cortex-M0+ is minimal, Raspberry Pi paired two M0+ cores with a fast Single-Cycle I/O (<code>SIO</code>) block mapped at <code>0xD0000000</code> (check <code>boards/rp2040/pico/board.map.json</code>—<code>LED</code> on <code>GP25</code> writes directly to <code>0xD0000000 + 0x14</code>) and programmable I/O (<code>PIO</code>) state machines.</blockquote>
+<h3 id="fixed-arm-4-gb-memory-map">Fixed ARM 4 GB Memory Map</h3>
+<p>Every ARM Cortex-M chip shares the same architectural 32-bit (<code>0x0000_0000</code> to <code>0xFFFF_FFFF</code>, 4 GiB) address blueprint. Most of those 4 GiB are empty space; vendors wire their Flash, SRAM, and peripherals into standardized regions:</p>
+<div class="mermaid-card"><div class="mermaid">flowchart TD
+  Code[&quot;0x0000_0000 - 0x1FFF_FFFF : Code / Flash (STM32 0x0800_0000, RP2040 XIP 0x1000_0100, nRF52 &amp; SAMD21 0x0000_0000)&quot;]
+  SRAM[&quot;0x2000_0000 - 0x3FFF_FFFF : On-Chip SRAM (STM32F4/RP2040/nRF52/SAMD21 0x2000_0000, STM32H743 AXI 0x2400_0000)&quot;]
+  Periph[&quot;0x4000_0000 - 0x5FFF_FFFF : Peripherals (GPIO, UART, I2C, SPI, PWM, ADC MMIO registers)&quot;]
+  Ext[&quot;0x6000_0000 - 0xDFFF_FFFF : External RAM &amp; Device Space (RP2040 SIO GPIO at 0xD000_0000)&quot;]
+  SCS[&quot;0xE000_0000 - 0xFFFF_FFFF : System Control Space (NVIC, SysTick, SCB, Debug)&quot;]
+
+  Code --&gt; SRAM --&gt; Periph --&gt; Ext --&gt; SCS</div></div>
+<div class="table-wrap"><table><thead><tr>
+<th>Address Range</th>
+<th>ARM Region</th>
+<th>Concrete Examples in <code>kirana-embedded</code></th>
+</tr></thead><tbody>
+<tr>
+<td><code>0x0000_0000 – 0x1FFF_FFFF</code></td>
+<td><strong>Code / Flash</strong></td>
+<td><code>nrf52840_dk</code> &amp; <code>samd21_zero</code> Flash at <code>0x00000000</code>; <code>stm32f411</code> &amp; <code>stm32h743</code> Flash at <code>0x08000000</code> (aliased to <code>0x00000000</code> at boot); <code>rp2040_pico</code> XIP Flash at <code>0x10000100</code> (after 256-byte stage-2 bootloader).</td>
+</tr>
+<tr>
+<td><code>0x2000_0000 – 0x3FFF_FFFF</code></td>
+<td><strong>SRAM</strong></td>
+<td><code>stm32f411</code>, <code>rp2040_pico</code>, <code>nrf52840_dk</code>, <code>samd21_zero</code> at <code>0x20000000</code>; <code>stm32h743_nucleo</code> AXI SRAM at <code>0x24000000</code>.</td>
+</tr>
+<tr>
+<td><code>0x4000_0000 – 0x5FFF_FFFF</code></td>
+<td><strong>Peripherals</strong></td>
+<td>STM32F411 GPIOC (<code>0x40020800</code>), USART1 (<code>0x40011000</code>), I2C1 (<code>0x40005400</code>); nRF52840 GPIO P0 (<code>0x50000000</code>); STM32H743 GPIOB (<code>0x58020400</code>).</td>
+</tr>
+<tr>
+<td><code>0x6000_0000 – 0x9FFF_FFFF</code></td>
+<td><strong>External RAM</strong></td>
+<td>Off-chip SDRAM / QSPI RAM mapped by external memory controllers (unused in starter linker scripts).</td>
+</tr>
+<tr>
+<td><code>0xA000_0000 – 0xDFFF_FFFF</code></td>
+<td><strong>External Device</strong></td>
+<td>Off-chip memory-mapped devices; RP2040 maps its Single-Cycle I/O GPIO registers here at <code>0xD0000000</code>.</td>
+</tr>
+<tr>
+<td><code>0xE000_0000 – 0xFFFF_FFFF</code></td>
+<td><strong>Private Peripheral Bus (SCS)</strong></td>
+<td>Core-internal hardware identical across all vendors: <strong>SysTick</strong> timer (<code>0xE000E010</code>), <strong>NVIC</strong> (<code>0xE000E100</code>), <strong>SCB</strong> System Control Block (<code>0xE000ED00</code>, including <code>VTOR</code> to relocate the vector table).</td>
+</tr>
+</tbody></table></div>
+<h3 id="nvic-interrupts-preemption-tail-chaining-vector-table">NVIC: Interrupts, Preemption, Tail-Chaining &amp; Vector Table</h3>
+<p>Cortex-M&#39;s <strong>Nested Vectored Interrupt Controller (NVIC)</strong> is tightly integrated into the CPU core so interrupts require zero assembly boilerplate—you can write an ISR as an ordinary C function:</p>
+<ol>
+<li><strong>Hardware Stacking</strong>: When an interrupt fires, the CPU hardware automatically pushes 8 registers (<code>R0, R1, R2, R3, R12, LR, PC, xPSR</code>) onto the active stack in ~12 cycles (16 cycles on M0+) while simultaneously fetching the ISR address from the vector table.</li>
+<li><strong>Priorities &amp; Preemption</strong>: Every interrupt has a numeric priority register. <strong>Lower numbers mean higher urgency</strong> (<code>0</code> is the highest configurable priority). If a priority-1 UART interrupt arrives while a priority-3 timer ISR is running, the NVIC suspends the timer ISR, stacks another frame, and runs the UART ISR immediately—that is <strong>nested preemption</strong>.</li>
+<li><strong>Tail-Chaining</strong>: If a second interrupt becomes pending while an ISR is finishing, the NVIC skips unstacking and re-stacking the 8 registers and jumps straight into the second ISR in just <strong>6 cycles</strong>.</li>
+<li><strong>Vector Table Layout</strong>: Located at the start of Flash (<code>.isr_vector</code>), every entry is a 4-byte address. Here is the real 16-entry table in <code>arch/cortex_m/startup_cm.c</code>:</li>
+</ol>
+<div class="code-wrap"><span class="code-lang">c</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-c">__attribute__((section(&quot;.isr_vector&quot;), used))
+const void *const isr_vector[16] = {
+    &amp;_estack,        /* 0: Initial Main Stack Pointer (MSP) loaded by hardware */
+    Reset_Handler,   /* 1: Reset vector (first code executed after power-on)   */
+    Default_Handler, /* 2: NMI (Non-Maskable Interrupt)                        */
+    Default_Handler, /* 3: HardFault (invalid address, divide-by-0, crash)     */
+    Default_Handler, /* 4: MemManage (MPU violation, M3/M4/M7)                 */
+    Default_Handler, /* 5: BusFault (bad bus transaction, M3/M4/M7)            */
+    Default_Handler, /* 6: UsageFault (undefined instruction, M3/M4/M7)        */
+    0, 0, 0, 0,      /* 7..10: Reserved                                        */
+    Default_Handler, /* 11: SVCall (Supervisor Call — starts FreeRTOS task 1)  */
+    Default_Handler, /* 12: DebugMonitor                                       */
+    0,               /* 13: Reserved                                           */
+    Default_Handler, /* 14: PendSV (Lowest-priority context switch in FreeRTOS)*/
+    Default_Handler, /* 15: SysTick (1 kHz RTOS heartbeat tick)                */
+};</code></pre></div>
+<p>Vendor peripheral IRQs (UART1, I2C1, TIM2, DMA, etc.) begin immediately after slot 15 at index 16+. Notice slots 11, 14, and 15: when you link FreeRTOS via <code>stacks/freertos/kirana_freertos_bridge.c</code>, FreeRTOS hooks <strong>SysTick</strong> (1 ms tick counter for <code>krtos_tick_ms()</code> and <code>krtos_delay_ms()</code>), <strong>PendSV</strong> (context switching between tasks), and <strong>SVCall</strong> (launching the first task in <code>krtos_start_scheduler()</code>).</p>
+<hr/>
+<h2 id="3-risc-v-architecture">3. RISC-V Architecture</h2>
+<p>Three boards in <code>kirana-embedded</code> use <strong>RISC-V</strong>, a clean, royalty-free open instruction set architecture (ISA):</p>
+<ul>
+<li><strong>Espressif ESP32-C3 DevKit</strong> (<code>boards/esp32/esp32c3_devkit</code>): <code>RV32IMC</code>, 160 MHz, 4 MiB Flash / 320 KiB SRAM, Wi-Fi + BLE 5.0</li>
+<li><strong>Espressif ESP32-C6 DevKit</strong> (<code>boards/esp32/esp32c6_devkit</code>): <code>RV32IMAC</code>, 160 MHz, 4 MiB Flash / 512 KiB SRAM, Wi-Fi 6 + BLE 5.3 + 802.15.4</li>
+<li><strong>WCH CH32V003 EVT</strong> (<code>boards/riscv/ch32v003_evt</code>): <code>RV32EC</code>, 48 MHz, 16 KiB Flash / 2 KiB SRAM—a ~10-cent MCU in a 20-pin package!</li>
+</ul>
+<h3 id="modular-isa-rv32ec-vs-rv32imc-vs-rv32imac">Modular ISA: <code>RV32EC</code> vs. <code>RV32IMC</code> vs. <code>RV32IMAC</code></h3>
+<p>Instead of fixed vendor product families, RISC-V composes a base 32-bit ISA (<code>RV32</code>) with single-letter extensions:</p>
+<ul>
+<li><strong><code>I</code> (Base Integer, 32 registers)</strong>: Provides 32 general-purpose 32-bit registers (<code>x0–x31</code>). Register <code>x0</code> (<code>zero</code>) is hardwired to <code>0</code>—reading it always returns zero and writing it is discarded, simplifying instruction encoding.</li>
+<li><strong><code>E</code> (Embedded Base, 16 registers)</strong>: Cuts the register file in half to <code>x0–x15</code> to shrink silicon die area and cost. That is how WCH fits the <strong>CH32V003</strong> (<code>RV32EC</code>) into a 10-cent chip. Fewer registers mean the compiler spills variables to the stack slightly more often, and CH32V003 has no hardware multiply/divide (<code>M</code>), so multiplication/division use small software routines.</li>
+<li><strong><code>M</code> (Integer Multiply &amp; Divide)</strong>: Single-instruction hardware <code>MUL</code>, <code>DIV</code>, and <code>REM</code> (present on ESP32-C3 and ESP32-C6).</li>
+<li><strong><code>A</code> (Atomic Instructions)</strong>: Hardware atomic read-modify-write instructions (<code>LR</code>/<code>SC</code>, <code>AMOADD</code>, <code>AMOSWAP</code>) for lock-free synchronization (added on ESP32-C6).</li>
+<li><strong><code>C</code> (Compressed 16-bit Instructions)</strong>: Encodes the most frequent instructions (loads, stores, adds, branches, stack pushes) in 16 bits instead of 32 bits, cutting Flash footprint by roughly <strong>25–30%</strong>—vital on CH32V003&#39;s 16 KiB Flash.</li>
+</ul>
+<p>Key RISC-V ABI register roles (note that <code>x16–x31</code> do not exist on <code>RV32EC</code>):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Register</th>
+<th>ABI Name</th>
+<th>Role</th>
+</tr></thead><tbody>
+<tr>
+<td><code>x0</code></td>
+<td><code>zero</code></td>
+<td>Hardwired constant <code>0</code></td>
+</tr>
+<tr>
+<td><code>x1</code></td>
+<td><code>ra</code></td>
+<td>Return address (analogous to ARM <code>LR</code>)</td>
+</tr>
+<tr>
+<td><code>x2</code></td>
+<td><code>sp</code></td>
+<td>Stack pointer (loaded explicitly at boot via <code>la sp, _estack</code> in <code>startup_rv32.c</code>)</td>
+</tr>
+<tr>
+<td><code>x3–x4</code></td>
+<td><code>gp</code>, <code>tp</code></td>
+<td>Global pointer (linker relaxation) and thread pointer</td>
+</tr>
+<tr>
+<td><code>x5–x7</code></td>
+<td><code>t0–t2</code></td>
+<td>Temporaries (caller-saved)</td>
+</tr>
+<tr>
+<td><code>x8–x9</code></td>
+<td><code>s0/fp</code>, <code>s1</code></td>
+<td>Saved registers / frame pointer (callee-saved)</td>
+</tr>
+<tr>
+<td><code>x10–x15</code></td>
+<td><code>a0–a5</code></td>
+<td>Function arguments and return values (<code>a0–a1</code>); upper limit on <code>RV32EC</code></td>
+</tr>
+<tr>
+<td><code>x16–x31</code></td>
+<td><code>a6–a7</code>, <code>s2–s11</code>, <code>t3–t6</code></td>
+<td>Additional arguments, saved registers, and temporaries (<code>RV32I</code> only; absent on CH32V003)</td>
+</tr>
+</tbody></table></div>
+<p>In <code>kirana-embedded</code>, all three RISC-V starter <code>board.map.json</code> files target <code>&quot;target&quot;: &quot;riscv32-freestanding-none&quot;</code>, <code>&quot;cpu&quot;: &quot;generic_rv32&quot;</code>, and <code>&quot;entry_symbol&quot;: &quot;_start&quot;</code>, sharing <code>arch/riscv32/startup_rv32.c</code>.</p>
+<h3 id="csrs-and-interrupt-controllers-plic-vs-clic-pfic">CSRs and Interrupt Controllers (PLIC vs. CLIC/PFIC)</h3>
+<p>Unlike ARM Cortex-M&#39;s memory-mapped System Control Space at <code>0xE000_0000</code>, RISC-V configures CPU state through dedicated <strong>Control and Status Registers (CSRs)</strong> accessed by special instructions (<code>csrr</code>, <code>csrw</code>):</p>
+<ul>
+<li><strong><code>mstatus</code></strong>: Global machine-mode interrupt enable (<code>MIE</code> bit) and saved privilege state.</li>
+<li><strong><code>mtvec</code></strong>: Machine Trap-Vector Base Address—points either to a single common trap handler (<strong>direct mode</strong>) or a table of jump instructions (<strong>vectored mode</strong>).</li>
+<li><strong><code>mepc</code></strong>: Machine Exception Program Counter—hardware saves the interrupted instruction address here so <code>mret</code> resumes cleanly.</li>
+<li><strong><code>mcause</code></strong>: Tells the trap handler <em>why</em> it entered (top bit <code>1</code> = hardware interrupt; top bit <code>0</code> = synchronous exception like illegal instruction or misaligned load).</li>
+<li><strong><code>mie</code> / <code>mip</code></strong>: Per-source interrupt enable and pending masks.</li>
+</ul>
+<p>Because RISC-V decouples the core from the interrupt controller, vendors pick the controller that fits the chip:</p>
+<ul>
+<li><strong>PLIC / Interrupt Matrix (<code>ESP32-C3</code>, <code>ESP32-C6</code>)</strong>: Routes dozens of SoC peripheral interrupt sources (Wi-Fi, BLE, UART, I2C, timers) into CPU interrupt channels with configurable priorities and thresholds. Great for complex wireless SoCs running FreeRTOS/ESP-IDF.</li>
+<li><strong>CLIC / PFIC (<code>CH32V003</code>)</strong>: WCH&#39;s QingKe V2A core pairs RISC-V with a Core-Local Programmable Fast Interrupt Controller (<strong>PFIC</strong>, conceptually similar to RISC-V CLIC and ARM NVIC) that supports hardware vectoring, preemption, and fast hardware context saving (<code>HPE</code>) for low-latency bare-metal control loops.</li>
+</ul>
+<h3 id="arm-cortex-m-vs-risc-v-across-all-8-kiranaembedded-boards">ARM Cortex-M vs. RISC-V Across All 8 KiranaEmbedded Boards</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Board</th>
+<th>MCU</th>
+<th>ISA / Core</th>
+<th>Registers</th>
+<th>Hardware FPU</th>
+<th>Max Clock</th>
+<th>Flash Origin / Size</th>
+<th>SRAM Origin / Size</th>
+<th>IRQ Controller</th>
+<th>Entry Symbol</th>
+<th>RTOS in Starter Map</th>
+</tr></thead><tbody>
+<tr>
+<td><code>stm32f411_blackpill</code></td>
+<td>STM32F411CEU6</td>
+<td>ARM Cortex-M4F (Thumb-2)</td>
+<td>16 (<code>R0–R15</code>)</td>
+<td><code>f32</code></td>
+<td>100 MHz</td>
+<td><code>0x08000000</code> / 512 KiB</td>
+<td><code>0x20000000</code> / 128 KiB</td>
+<td>NVIC</td>
+<td><code>Reset_Handler</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>stm32h743_nucleo</code></td>
+<td>STM32H743ZIT6</td>
+<td>ARM Cortex-M7F (Thumb-2)</td>
+<td>16 (<code>R0–R15</code>)</td>
+<td><code>f32</code> + <code>f64</code></td>
+<td>480 MHz</td>
+<td><code>0x08000000</code> / 2 MiB</td>
+<td><code>0x24000000</code> / 512 KiB</td>
+<td>NVIC</td>
+<td><code>Reset_Handler</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>rp2040/pico</code></td>
+<td>RP2040</td>
+<td>Dual ARM Cortex-M0+ (Thumb)</td>
+<td>16 (<code>R0–R15</code>)</td>
+<td>None</td>
+<td>133 MHz (125 MHz cfg)</td>
+<td><code>0x10000100</code> / 2 MiB (XIP)</td>
+<td><code>0x20000000</code> / 264 KiB</td>
+<td>NVIC</td>
+<td><code>Reset_Handler</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>nrf52840_dk</code></td>
+<td>nRF52840-QIAA</td>
+<td>ARM Cortex-M4F (Thumb-2)</td>
+<td>16 (<code>R0–R15</code>)</td>
+<td><code>f32</code></td>
+<td>64 MHz</td>
+<td><code>0x00000000</code> / 1 MiB</td>
+<td><code>0x20000000</code> / 256 KiB</td>
+<td>NVIC</td>
+<td><code>Reset_Handler</code></td>
+<td>Yes (+ BLE)</td>
+</tr>
+<tr>
+<td><code>samd21_zero</code></td>
+<td>ATSAMD21G18A</td>
+<td>ARM Cortex-M0+ (Thumb)</td>
+<td>16 (<code>R0–R15</code>)</td>
+<td>None</td>
+<td>48 MHz</td>
+<td><code>0x00000000</code> / 256 KiB</td>
+<td><code>0x20000000</code> / 32 KiB</td>
+<td>NVIC</td>
+<td><code>Reset_Handler</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>esp32c3_devkit</code></td>
+<td>ESP32-C3FH4</td>
+<td>RISC-V <code>RV32IMC</code></td>
+<td>32 (<code>x0–x31</code>)</td>
+<td>None</td>
+<td>160 MHz</td>
+<td><code>0x42000000</code> / 4 MiB</td>
+<td><code>0x3FC80000</code> / 320 KiB</td>
+<td>Interrupt Matrix / PLIC-style</td>
+<td><code>_start</code></td>
+<td>Yes (+ ESP-IDF)</td>
+</tr>
+<tr>
+<td><code>esp32c6_devkit</code></td>
+<td>ESP32-C6-WROOM-1</td>
+<td>RISC-V <code>RV32IMAC</code></td>
+<td>32 (<code>x0–x31</code>)</td>
+<td>None</td>
+<td>160 MHz</td>
+<td><code>0x42000000</code> / 4 MiB</td>
+<td><code>0x40800000</code> / 512 KiB</td>
+<td>Interrupt Matrix / CLIC-style</td>
+<td><code>_start</code></td>
+<td>Yes</td>
+</tr>
+<tr>
+<td><code>ch32v003_evt</code></td>
+<td>CH32V003F4P6</td>
+<td>RISC-V <code>RV32EC</code></td>
+<td>16 (<code>x0–x15</code>)</td>
+<td>None</td>
+<td>48 MHz</td>
+<td><code>0x00000000</code> / 16 KiB</td>
+<td><code>0x20000000</code> / 2 KiB</td>
+<td>PFIC (CLIC-style)</td>
+<td><code>_start</code></td>
+<td>No (2 KiB RAM)</td>
+</tr>
+</tbody></table></div>
+<p>Notice an architectural contrast right in that table: ARM enforces a uniform memory map (<code>0x2000_0000</code> SRAM, <code>0x4000_0000+</code> peripherals), whereas RISC-V leaves the address map completely up to the silicon vendor—so CH32V003 mimics STM32 (<code>0x00000000</code> Flash, <code>0x20000000</code> SRAM, <code>0x40011400</code> GPIO), while ESP32-C3 puts Flash at <code>0x42000000</code>, SRAM at <code>0x3FC80000</code>, and GPIO at <code>0x60004000</code>.</p>
+<hr/>
+<h2 id="4-from-power-on-reset-to-your-first-kiranalang-line">4. From Power-On Reset to Your First KiranaLang Line</h2>
+<p>The moment 3.3 V power stabilizes on the board, the reset supervisor releases the CPU. No OS loader exists, so hardware and a tiny startup file prepare SRAM before a single line of KiranaLang runs:</p>
+<div class="mermaid-card"><div class="mermaid">sequenceDiagram
+  participant Power as Power and Reset
+  participant CPU as CPU Core
+  participant Flash as Flash Memory
+  participant Startup as Startup Code
+  participant SRAM as SRAM
+  participant App as KiranaLang App
+
+  Power-&gt;&gt;CPU: Release reset on internal RC clock
+  alt ARM Cortex-M
+    CPU-&gt;&gt;Flash: Read word 0 from .isr_vector (&amp;_estack)
+    Flash--&gt;&gt;CPU: Load SP = _estack automatically
+    CPU-&gt;&gt;Flash: Read word 1 from .isr_vector (Reset_Handler)
+    CPU-&gt;&gt;Startup: Jump to Reset_Handler()
+  else RISC-V 32
+    CPU-&gt;&gt;Flash: Jump to _start in .init section
+    Flash-&gt;&gt;Startup: Execute naked _start (la sp, _estack)
+    Startup-&gt;&gt;Startup: tail rv32_init_and_run()
+  end
+  Startup-&gt;&gt;Flash: Read initialized globals starting at _sidata
+  Startup-&gt;&gt;SRAM: Copy .data into _sdata.._edata
+  Startup-&gt;&gt;SRAM: Zero .bss from _sbss.._ebss
+  Note over Startup,CPU: Optional ROM or HAL clock init switches RC to Crystal + PLL (sysclk_hz)
+  Startup-&gt;&gt;App: Call kirana_embedded_main()
+  App-&gt;&gt;SRAM: Allocate local stack frames and fixed arrays
+  Note over App: Bare-metal loop runs forever, or calls krtos_start_scheduler()</div></div>
+<h3 id="walking-through-the-real-startup-code">Walking Through the Real Startup Code</h3>
+<p>On <strong>ARM Cortex-M</strong>, hardware initializes <code>SP</code> from word 0 of <code>.isr_vector</code> before running a single instruction, so <code>Reset_Handler</code> in <code>arch/cortex_m/startup_cm.c</code> can be written in pure C:</p>
+<div class="code-wrap"><span class="code-lang">c</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-c">void Reset_Handler(void) {
+    uint32_t *src = &amp;_sidata;
+    uint32_t *dst = &amp;_sdata;
+    while (dst &lt; &amp;_edata) {
+        *dst++ = *src++;
+    }
+    dst = &amp;_sbss;
+    while (dst &lt; &amp;_ebss) {
+        *dst++ = 0;
+    }
+    kirana_embedded_main();
+    while (1) {
+        __asm__ volatile (&quot;wfi&quot;);
+    }
+}</code></pre></div>
+<p>On <strong>RISC-V</strong>, hardware does <strong>not</strong> load <code>sp</code> from a vector table. That is why <code>arch/riscv32/startup_rv32.c</code> places a two-instruction <code>naked</code> assembly trampoline (<code>_start</code>) in the <code>.init</code> section to initialize <code>sp</code> first, then tail-calls the C routine <code>rv32_init_and_run()</code>:</p>
+<div class="code-wrap"><span class="code-lang">c</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-c">__attribute__((section(&quot;.init&quot;), naked, used))
+void _start(void) {
+    __asm__ volatile (
+        &quot;la sp, _estack\n&quot;
+        &quot;tail rv32_init_and_run\n&quot;
+    );
+}</code></pre></div>
+<p>Why are those two memory loops mandatory on every microcontroller?</p>
+<ol>
+<li><strong>Copying <code>.data</code> (<code>_sidata</code> -&gt; <code>_sdata.._edata</code>)</strong>: Suppose C middleware declares <code>static uint32_t baud = 115200;</code>. Because <code>baud</code> can change at runtime, it must live in writable SRAM—but SRAM loses its contents when powered off. The linker therefore stores the initial <code>115200</code> bytes in Flash (at <code>_sidata</code>) and reserves space in SRAM (<code>_sdata.._edata</code>). Startup copies those bytes into SRAM on every reset.</li>
+<li><strong>Zeroing <code>.bss</code> (<code>_sbss.._ebss</code>)</strong>: Uninitialized or zero-initialized globals (such as <code>static QueueHandle_t g_queues[4] = {0};</code> in <code>stacks/freertos/kirana_freertos_bridge.c</code>) do not need to waste Flash space storing zeros. Startup simply writes <code>0</code> across <code>_sbss.._ebss</code> so random power-on SRAM noise never masquerades as a valid handle or counter.</li>
+<li><strong>System Clock Initialization</strong>: MCUs power up on a conservative internal RC oscillator so they boot reliably even if an external crystal is absent. In standalone bare-metal builds, clock configuration happens in board/ROM startup (for example, RP2040&#39;s 256-byte <code>boot2</code> configures XIP Flash, and ESP32-C3/C6&#39;s ROM bootloader configures the 40 MHz crystal and Flash cache before handing off to firmware; on STM32/nRF52/SAMD21, vendor HAL or clock-init hooks enable the PLL to match <code>clock.sysclk_hz</code> and <code>delay.cpu_hz</code> in <code>board.map.json</code>).</li>
+<li><strong>Entering KiranaLang</strong>: <code>kirana_embedded_main()</code> executes your <code>.krn</code> top-level code. In a bare-metal app (<code>examples/02_sensor_telemetry_node/main.krn</code>), your <code>while true:</code> loop runs forever. In a FreeRTOS app (<code>examples/03_freertos_multitask/main.krn</code>), top-level code registers tasks with <code>krtos_task_create(...)</code> and calls <code>krtos_start_scheduler()</code>, which never returns—FreeRTOS switches <code>SP</code> to each task&#39;s stack and invokes <code>krtos_trampoline</code> -&gt; <code>kirana_rtos_worker(task_id)</code>. If <code>kirana_embedded_main()</code> ever returns unexpectedly, startup traps the CPU in an infinite wait loop (<code>wfi</code> / <code>nop</code>) instead of executing random bytes past the end of Flash.</li>
+</ol>
+<hr/>
+<h2 id="5-reading-a-real-linker-ld-file">5. Reading a Real <code>linker.ld</code> File</h2>
+<p>When the compiler turns your <code>.krn</code> and <code>.c</code> files into machine code, it does not yet know where Flash or SRAM begin on your specific chip. The <strong>linker script (<code>linker.ld</code>)</strong> is the blueprint that tells the linker exact physical addresses and defines the symbols (<code>_estack</code>, <code>_sidata</code>, <code>_sdata</code>, <code>_edata</code>, <code>_sbss</code>, <code>_ebss</code>) that <code>startup_cm.c</code> and <code>startup_rv32.c</code> reference.</p>
+<p>Compare two real linker scripts from <code>kirana-embedded</code> side by side.</p>
+<h3 id="arm-cortex-m4f-boards-stm32-stm32f411-blackpill-linker-ld">ARM Cortex-M4F: <code>boards/stm32/stm32f411_blackpill/linker.ld</code></h3>
+<div class="code-wrap"><span class="code-lang">ld</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-ld">/* STM32F411CEU6 (BlackPill) — 512 KiB Flash, 128 KiB SRAM */
+ENTRY(Reset_Handler)
+MEMORY {
+    FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 512K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
+}
+_estack = ORIGIN(RAM) + LENGTH(RAM);
+SECTIONS {
+    .isr_vector : { . = ALIGN(4); KEEP(*(.isr_vector)) . = ALIGN(4); } &gt; FLASH
+    .text       : { . = ALIGN(4); *(.text*) *(.rodata*) . = ALIGN(4); _etext = .; } &gt; FLASH
+    _sidata = LOADADDR(.data);
+    .data       : { . = ALIGN(4); _sdata = .; *(.data*) . = ALIGN(4); _edata = .; } &gt; RAM AT &gt; FLASH
+    .bss        : { . = ALIGN(4); _sbss = .; *(.bss*) *(COMMON) . = ALIGN(4); _ebss = .; } &gt; RAM
+}</code></pre></div>
+<h3 id="risc-v-32-rv32ec-boards-riscv-ch32v003-evt-linker-ld">RISC-V 32 (<code>RV32EC</code>): <code>boards/riscv/ch32v003_evt/linker.ld</code></h3>
+<div class="code-wrap"><span class="code-lang">ld</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-ld">/* WCH CH32V003 (Ultra-low-cost RISC-V 32) — 16 KiB Flash, 2 KiB SRAM */
+ENTRY(_start)
+MEMORY {
+    FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 16K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 2K
+}
+_estack = ORIGIN(RAM) + LENGTH(RAM);
+SECTIONS {
+    .text : { . = ALIGN(4); KEEP(*(.init)) *(.text*) *(.rodata*) . = ALIGN(4); _etext = .; } &gt; FLASH
+    _sidata = LOADADDR(.data);
+    .data : { . = ALIGN(4); _sdata = .; *(.data*) . = ALIGN(4); _edata = .; } &gt; RAM AT &gt; FLASH
+    .bss  : { . = ALIGN(4); _sbss = .; *(.bss*) *(COMMON) . = ALIGN(4); _ebss = .; } &gt; RAM
+}</code></pre></div>
+<h3 id="line-by-line-breakdown">Line-by-Line Breakdown</h3>
+<ul>
+<li><strong><code>ENTRY(Reset_Handler)</code> / <code>ENTRY(_start)</code></strong>: Declares the executable&#39;s entry point for the ELF header, debuggers, and <code>--gc-sections</code> root reachability. Matches <code>&quot;entry_symbol&quot;</code> in <code>board.map.json</code>.</li>
+<li><strong><code>MEMORY { FLASH (rx) ... RAM (rwx) ... }</code></strong>: Declares physical memory regions and permissions (<code>r</code> read, <code>w</code> write, <code>x</code> execute). If your firmware exceeds <code>16K</code> Flash or <code>2K</code> RAM on CH32V003, the linker immediately fails the build with an overflow error rather than silently corrupting memory.</li>
+<li><strong><code>_estack = ORIGIN(RAM) + LENGTH(RAM);</code></strong>: Computes the very top of SRAM (<code>0x20020000</code> on STM32F411; <code>0x20000800</code> on CH32V003). Because stacks grow <strong>downward</strong> (decrementing <code>SP</code> before pushing data), starting at <code>ORIGIN + LENGTH</code> gives the stack the entire unused upper half of SRAM.</li>
+<li><strong><code>.isr_vector</code> vs. <code>KEEP(*(.init))</code></strong>:</li>
+<li>On STM32F411, <code>.isr_vector</code> must sit at byte <code>0</code> of Flash (<code>0x08000000</code>) because hardware reads word 0 (<code>_estack</code>) and word 1 (<code>Reset_Handler</code>) directly from that offset.</li>
+<li>On CH32V003, <code>*(.init)</code> places <code>_start</code> at byte <code>0</code> of Flash (<code>0x00000000</code>) so the core executes <code>la sp, _estack</code> immediately on reset.</li>
+<li><strong><code>KEEP(...)</code> is critical</strong>: nothing in C or KiranaLang directly calls <code>isr_vector</code> or <code>_start</code> by name. Without <code>KEEP(...)</code>, <code>--gc-sections</code> would assume they are dead code and delete the entire boot entry!</li>
+<li><strong><code>.text</code> and <code>.rodata</code></strong>: Holds all compiled instructions (<code>*(.text*)</code>) and read-only data (<code>*(.rodata*)</code>, such as <code>&quot;Kirana RTOS Boot\r\n&quot;</code>). Stays in Flash—never copied into precious SRAM.</li>
+<li><strong><code>.data</code> (<code>&gt; RAM AT &gt; FLASH</code>)</strong>: Specifies two addresses for the same section:</li>
+<li><strong>VMA (Virtual/Runtime Address)</strong> in <code>RAM</code>: <code>_sdata</code> to <code>_edata</code>, where your firmware reads and writes the variables.</li>
+<li><strong>LMA (Load Address)</strong> in <code>FLASH</code>: <code>_sidata = LOADADDR(.data)</code>, where the flasher burns the initial values.</li>
+<li><strong><code>.bss</code> and <code>COMMON</code></strong>: Uninitialized and zero-initialized globals in <code>RAM</code> (<code>_sbss</code> to <code>_ebss</code>). Consumes <strong>0 bytes</strong> in the <code>.bin</code> Flash image.</li>
+</ul>
+<div class="mermaid-card"><div class="mermaid">flowchart LR
+  subgraph FlashMem[&quot;Flash (Non-Volatile, rx)&quot;]
+    F1[&quot;.isr_vector (ARM) or .init (RISC-V)&quot;]
+    F2[&quot;.text (Machine Instructions)&quot;]
+    F3[&quot;.rodata (Strings &amp; Constants)&quot;]
+    F4[&quot;.data Load Image (at _sidata)&quot;]
+    F1 --- F2 --- F3 --- F4
+  end
+
+  subgraph SramMem[&quot;SRAM (Volatile, rwx)&quot;]
+    R1[&quot;.data (_sdata .. _edata)&quot;]
+    R2[&quot;.bss &amp; COMMON (_sbss .. _ebss)&quot;]
+    R3[&quot;Free RAM Margin&quot;]
+    R4[&quot;Call Stack (Grows Downward from _estack)&quot;]
+    R1 --- R2 --- R3 --- R4
+  end
+
+  F4 --&gt;|&quot;Copied on Reset&quot;| R1</div></div>
+<h3 id="how-gc-sections-gives-0-byte-unused-code-pruning">How <code>--gc-sections</code> Gives 0-Byte Unused Code Pruning</h3>
+<p>Notice the wildcards <code>*(.text*)</code> and <code>*(.data*)</code> in both linker scripts—the trailing <code>*</code> is not accidental.</p>
+<p>When <code>kirana build --embedded</code> compiles C files in <code>startup_sources</code> and <code>c_sources</code> (such as <code>hal/common/crc_checksum.c</code> or <code>stacks/freertos/kirana_freertos_bridge.c</code>), it passes <code>-ffunction-sections -fdata-sections -Os</code>. Instead of lumping every function in a <code>.c</code> file into one monolithic <code>.text</code> blob, the compiler places every single function in its own tiny section (<code>.text.khal_crc8</code>, <code>.text.khal_crc16_modbus</code>, <code>.text.krtos_mutex_lock</code>, etc.).</p>
+<p>At link time, <code>--gc-sections</code> walks the call graph starting from <code>ENTRY(...)</code> and <code>KEEP(...)</code> sections and <strong>discards every unreachable section</strong>:</p>
+<ul>
+<li><code>hal/common/crc_checksum.c</code> defines both <code>khal_crc8</code> and <code>khal_crc16_modbus</code>. Because <code>examples/02_sensor_telemetry_node/main.krn</code> only calls <code>khal_crc8</code>, the linker drops <code>.text.khal_crc16_modbus</code> completely (<strong>0 bytes</strong> in Flash).</li>
+<li><code>stacks/freertos/kirana_freertos_bridge.c</code> implements tasks, queues, and mutexes. Because <code>examples/03_freertos_multitask/main.krn</code> never calls <code>krtos_mutex_lock</code> or <code>krtos_mutex_unlock</code>, <code>g_mutexes</code> and the mutex bridge code are pruned to <strong>0 bytes</strong>.</li>
+</ul>
+<p>Combined with KiranaLang&#39;s comptime peripheral pruning (detailed in <a href="../../guides/topics-zero-gc-embedded-architecture/">Zero-GC Embedded Architecture</a>), a complete multi-bus firmware image compiles to <strong>572 B</strong> on STM32F411 and <strong>1,168 B</strong> on CH32V003.</p>
+<hr/>
+<h2 id="6-what-this-means-when-you-write-kiranalang-code">6. What This Means When You Write KiranaLang Code</h2>
+<p>Computer architecture is not trivia—every hardware constraint above shows up directly in the KiranaLang code you write. Keep five rules in mind:</p>
+<h3 id="1-budget-your-stack-explicitly-bare-metal-freertos">1. Budget Your Stack Explicitly (Bare-Metal &amp; FreeRTOS)</h3>
+<p>In bare-metal mode, your stack starts at <code>_estack</code> and grows downward toward <code>_ebss</code>. If your call frames and local arrays grow past <code>_ebss</code>, <strong>there is no segfault on a Cortex-M0+ or CH32V003</strong>—the stack silently overwrites your global variables in <code>.bss</code> and <code>.data</code>, causing bizarre crashes.</p>
+<ul>
+<li>On <strong>CH32V003</strong> (<code>2 KiB</code> total SRAM), a single <code>array[u8, 1024]</code> local variable consumes half the entire chip&#39;s RAM before a single nested call or interrupt frame is pushed. That is also why <code>boards/riscv/ch32v003_evt/board.map.json</code> intentionally omits <code>rtos_stub.c</code> and <code>krtos_*</code>—running multiple preemptive RTOS task stacks inside 2 KiB SRAM is impractical.</li>
+<li>Under <strong>FreeRTOS</strong>, every task gets its own fixed stack allocated inside <code>krtos_task_create(task_id, stack_bytes, priority)</code> (<code>hal/include/kirana_rtos.h</code>). Look at <code>stacks/freertos/kirana_freertos_bridge.c</code>:</li>
+</ul>
+<div class="code-wrap"><span class="code-lang">c</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-c">int32_t krtos_task_create(uint32_t task_id, uint32_t stack_bytes, uint32_t priority) {
+    BaseType_t ok = xTaskCreate(
+        krtos_trampoline,
+        &quot;krn&quot;,
+        (uint16_t)(stack_bytes / sizeof(StackType_t)),
+        (void *)(uintptr_t)task_id,
+        (UBaseType_t)priority,
+        NULL
+    );
+    return (ok == pdPASS) ? 0 : -1;
+}</code></pre></div>
+<p>In <code>examples/03_freertos_multitask/main.krn</code>:</p>
+<div class="code-wrap"><span class="code-lang">kirana</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-kirana">_ = krtos_task_create(1, 1024, 2)   # 1024 bytes = 256 x 32-bit stack words
+_ = krtos_task_create(2, 1024, 1)   # 1024 bytes = 256 x 32-bit stack words
+krtos_start_scheduler()</code></pre></div>
+<p>A 1024-byte stack must fit: FreeRTOS&#39;s saved task context (64+ bytes), your function call chain, all local variables/<code>array[T, N]</code> buffers inside <code>kirana_rtos_worker</code>, and nested ISR frames (if the MCU does not separate ISR execution onto MSP). Start simple workers at <code>1024</code> bytes, increase to <code>2048–4096</code> bytes when calling deeper C stacks (Wi-Fi, BLE, TLS, formatting), and never declare multi-kilobyte local arrays inside a 1024-byte task.</p>
+<h3 id="2-avoid-recursion-use-bounded-loops">2. Avoid Recursion—Use Bounded Loops</h3>
+<p>Every recursive function call pushes another stack frame (<code>LR</code>/<code>ra</code> + callee-saved registers + locals). Even a small 32-byte frame overflows a 1024-byte FreeRTOS stack at depth 32—or corrupts CH32V003 SRAM at depth 50.</p>
+<p>Always write iterative loops with statically bounded counts (<code>for i in range(N):</code> or <code>while</code>) so worst-case stack depth is <strong>constant</strong> (<code>O(1)</code>):</p>
+<div class="code-wrap"><span class="code-lang">kirana</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-kirana"># Safe: constant stack depth regardless of sample count
+def average_adc_samples(count: u32) -&gt; u16:
+    adc = Adc(&quot;TEMP_ADC&quot;)
+    total: u32 = 0
+    for i in range(count):
+        total = total + u32(adc.read())
+    return u16(total // count)</code></pre></div>
+<h3 id="3-prefer-u8-u16-u32-i32-over-f64-and-f32-without-an-fpu">3. Prefer <code>u8</code> / <code>u16</code> / <code>u32</code> / <code>i32</code> Over <code>f64</code> (and <code>f32</code>) Without an FPU</h3>
+<p>Check the board comparison table in Section 3 before writing floating-point math:</p>
+<ul>
+<li><strong>No hardware FPU</strong> (<code>rp2040_pico</code>, <code>samd21_zero</code>, <code>ch32v003_evt</code>, <code>esp32c3_devkit</code>, <code>esp32c6_devkit</code>): Every <code>f32</code> or <code>f64</code> operation calls software emulation routines (<code>soft-fp</code>), taking tens to hundreds of CPU cycles per multiply/divide and pulling kilobytes of math helper code into Flash—easily exhausting CH32V003&#39;s 16 KiB Flash.</li>
+<li><strong>Single-precision FPU only</strong> (<code>stm32f411_blackpill</code>, <code>nrf52840_dk</code>): <code>f32</code> runs in hardware (~1–3 cycles for add/mul), but <code>f64</code> still falls back to slow software emulation.</li>
+<li><strong>Double-precision FPU</strong> (<code>stm32h743_nucleo</code>): Both <code>f32</code> and <code>f64</code> run in hardware.</li>
+</ul>
+<p>For portable firmware that compiles fast and tiny on all 8 boards, use <strong>integer fixed-point arithmetic</strong>—store millivolts (<code>u32</code>) instead of volts (<code>f64</code>), or scale raw ADC counts before dividing, just like <code>examples/02_sensor_telemetry_node/main.krn</code>:</p>
+<div class="code-wrap"><span class="code-lang">kirana</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-kirana"># From examples/02_sensor_telemetry_node/main.krn — zero floating-point math
+adc_raw: u16 = adc.read()
+duty: u32 = (u32(adc_raw) * 1000) // 4096
+pwm.set_duty(duty)</code></pre></div>
+<p>Notice the widening cast <code>u32(adc_raw)</code> before multiplying by <code>1000</code>: on a 12-bit ADC (<code>0..4095</code>), <code>4095 * 1000 = 4,095,000</code>, which would overflow <code>u16</code> (<code>max 65,535</code>) but fits effortlessly inside <code>u32</code> (<code>max 4,294,967,295</code>). Also prefer powers of two when dividing (<code>// 4096</code>, <code>&gt;&gt; 8</code>) on Cortex-M0+ and CH32V003 because they have no hardware divider—a power-of-two division compiles to a single 1-cycle bit shift!</p>
+<h3 id="4-use-fixed-array-u8-n-buffers-instead-of-heap-allocation">4. Use Fixed <code>array[u8, N]</code> Buffers Instead of Heap Allocation</h3>
+<p><code>kirana build --embedded</code> forbids dynamic heap allocation so memory usage is 100% deterministic and never fragments over months of uptime. Size buffers to the exact protocol or window length using <code>array[T, N]</code>, as seen in <code>drivers/protocol/modbus_rtu.krn</code> (6-byte PDU header) and <code>examples/02_sensor_telemetry_node/main.krn</code> (8-byte telemetry window):</p>
+<div class="code-wrap"><span class="code-lang">kirana</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-kirana">def send_telemetry_packet(node_id: u8, sensor_addr: u8) -&gt; u8:
+    i2c = I2c(&quot;SENSOR_BUS&quot;)
+    uart = Uart(&quot;CONSOLE&quot;)
+
+    # Fixed 4-byte stack buffer: zero heap, exact 4-byte stack footprint
+    packet: array[u8, 4] = [node_id, 0, 0, 0]
+    packet[1] = i2c.read_reg(sensor_addr, 250)
+    packet[2] = i2c.read_reg(sensor_addr, 251)
+
+    crc: u8 = 0
+    for i in range(3):
+        crc = khal_crc8(crc, packet[i])
+    packet[3] = crc
+
+    for i in range(len(packet)):
+        uart.write_byte(packet[i])
+    return crc</code></pre></div>
+<h3 id="5-match-your-data-width-to-the-peripheral-bus">5. Match Your Data Width to the Peripheral &amp; Bus</h3>
+<ul>
+<li>Use <code>u8</code> for UART bytes, I2C registers, and SPI transfers (<code>uart.write_byte</code>, <code>i2c.read_reg</code>, <code>spi.transfer</code>).</li>
+<li>Use <code>u16</code> for raw ADC samples (<code>adc.read()</code> returns <code>0..1023</code> on CH32V003, <code>0..4095</code> on 12-bit boards, <code>0..65535</code> on STM32H743) and 16-bit CRCs (<code>khal_crc16_modbus</code>).</li>
+<li>Use <code>u32</code> for millisecond timestamps (<code>krtos_tick_ms()</code>), PWM duty/periods, and FreeRTOS queue payloads (<code>krtos_queue_send</code>), keeping application payloads in <code>0..0x7FFFFFFF</code> when testing <code>val &gt;= 0</code> on <code>krtos_queue_recv</code> (<code>i32</code>, where <code>-1</code> indicates timeout).</li>
+</ul>
+<hr/>
+<h2 id="related-pages">Related Pages</h2>
+<ul>
+<li><a href="../../guides/tutorials-01-microcontrollers-from-zero/">Tutorial 1: Microcontrollers from Zero</a></li>
+<li><a href="../../guides/topics-zero-gc-embedded-architecture/">Zero-GC Embedded Architecture</a></li>
+<li><a href="../../guides/topics-peripherals-and-buses-deep-dive/">Peripherals and Buses Deep Dive</a></li>
+<li><a href="../../guides/reference-boards-catalog/">Supported Boards Reference</a></li>
+<li><a href="../../guides/reference-board-map-schema/">Board Map and Catalog Schema Reference</a></li>
+<li><a href="../../guides/reference-hal-c-api/">HAL C API Reference</a></li>
+<li><a href="../../guides/how-to-integrate-freertos-tinyusb-espidf/">How to Integrate FreeRTOS, TinyUSB, and ESP-IDF</a></li>
+<li><a href="../../guides/how-to-flash-and-debug-hardware/">How to Flash and Debug Hardware</a></li>
+</ul><div class="ko-mob"><a class="ko-mob-brand" href="https://rvanveshana.com" target="_blank" rel="noopener"><img class="ko-mob-logo" src="https://rvanveshana.com/assets/logos/logo1.svg" alt="RV Anveshana" loading="lazy"><div><small>SPONSORED BY</small><strong>RV Anveshana</strong></div></a><a class="ko-mob-btn" href="https://razorpay.me/@ravikiranabyadarahalli" target="_blank" rel="noopener">&hearts; Sponsor</a></div><div class="pager"><a class="pager-card" href="../../guides/how-to-use-spi-flash-and-modbus/"><small>&larr; Previous</small><strong>How to Use SPI Flash and Modbus RTU</strong></a><a class="pager-card right" href="../../guides/topics-clocks-mmio-dma-and-power/"><small>Next &rarr;</small><strong>Clocks, Memory-Mapped I/O (MMIO), DMA &amp; Low-Power Modes</strong></a></div><footer>Built with <a href="https://rvanveshana.github.io/kiranadoc/" target="_blank" rel="noopener">KiranaDoc</a> &middot; Author: <strong>Ravikirana Byadarahalli</strong> &middot; Sponsored by <a href="https://rvanveshana.com" target="_blank" rel="noopener"><strong>RV Anveshana</strong></a> &middot; <a href="https://github.com/rvanveshana/kirana-embedded/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute (Code, Fixes &amp; Docs)</a> &middot; <a href="https://razorpay.me/@ravikiranabyadarahalli" target="_blank" rel="noopener">&hearts; Sponsor</a> &middot; Version v0.1</footer></main><nav class="toc" aria-label="On this page">
+<div class="toc-scroll">
+<h3>On This Page</h3>
+<a class="toc-h2" href="#1-inside-a-microcontroller-silicon-die">1. Inside a Microcontroller Silicon Die</a>
+<a class="toc-h2" href="#2-arm-cortex-m-architecture">2. ARM Cortex-M Architecture</a>
+<a class="toc-h3" href="#core-registers-r0-r15-and-xpsr">Core Registers (R0–R15 and xPSR)</a>
+<a class="toc-h3" href="#thumb-2-instruction-set-cortex-m0-vs-m4f-vs-m7">Thumb-2 Instruction Set &amp; Cortex-M0+ vs. M4F vs. M7</a>
+<a class="toc-h3" href="#fixed-arm-4-gb-memory-map">Fixed ARM 4 GB Memory Map</a>
+<a class="toc-h3" href="#nvic-interrupts-preemption-tail-chaining-vector-table">NVIC: Interrupts, Preemption, Tail-Chaining &amp; Vector Table</a>
+<a class="toc-h2" href="#3-risc-v-architecture">3. RISC-V Architecture</a>
+<a class="toc-h3" href="#modular-isa-rv32ec-vs-rv32imc-vs-rv32imac">Modular ISA: RV32EC vs. RV32IMC vs. RV32IMAC</a>
+<a class="toc-h3" href="#csrs-and-interrupt-controllers-plic-vs-clic-pfic">CSRs and Interrupt Controllers (PLIC vs. CLIC/PFIC)</a>
+<a class="toc-h3" href="#arm-cortex-m-vs-risc-v-across-all-8-kiranaembedded-boards">ARM Cortex-M vs. RISC-V Across All 8 KiranaEmbedded Boards</a>
+<a class="toc-h2" href="#4-from-power-on-reset-to-your-first-kiranalang-line">4. From Power-On Reset to Your First KiranaLang Line</a>
+<a class="toc-h3" href="#walking-through-the-real-startup-code">Walking Through the Real Startup Code</a>
+<a class="toc-h2" href="#5-reading-a-real-linker-ld-file">5. Reading a Real linker.ld File</a>
+<a class="toc-h3" href="#arm-cortex-m4f-boards-stm32-stm32f411-blackpill-linker-ld">ARM Cortex-M4F: boards/stm32/stm32f411_blackpill/linker.ld</a>
+<a class="toc-h3" href="#risc-v-32-rv32ec-boards-riscv-ch32v003-evt-linker-ld">RISC-V 32 (RV32EC): boards/riscv/ch32v003_evt/linker.ld</a>
+<a class="toc-h3" href="#line-by-line-breakdown">Line-by-Line Breakdown</a>
+<a class="toc-h3" href="#how-gc-sections-gives-0-byte-unused-code-pruning">How --gc-sections Gives 0-Byte Unused Code Pruning</a>
+<a class="toc-h2" href="#6-what-this-means-when-you-write-kiranalang-code">6. What This Means When You Write KiranaLang Code</a>
+<a class="toc-h3" href="#1-budget-your-stack-explicitly-bare-metal-freertos">1. Budget Your Stack Explicitly (Bare-Metal &amp; FreeRTOS)</a>
+<a class="toc-h3" href="#2-avoid-recursion-use-bounded-loops">2. Avoid Recursion—Use Bounded Loops</a>
+<a class="toc-h3" href="#3-prefer-u8-u16-u32-i32-over-f64-and-f32-without-an-fpu">3. Prefer u8 / u16 / u32 / i32 Over f64 (and f32) Without an FPU</a>
+<a class="toc-h3" href="#4-use-fixed-array-u8-n-buffers-instead-of-heap-allocation">4. Use Fixed array[u8, N] Buffers Instead of Heap Allocation</a>
+<a class="toc-h3" href="#5-match-your-data-width-to-the-peripheral-bus">5. Match Your Data Width to the Peripheral &amp; Bus</a>
+<a class="toc-h2" href="#related-pages">Related Pages</a>
+</div>
+<div class="ko-rail" data-kp-rot="6000">
+<div class="ko-rail-lbl">SPONSORED BY</div>
+<a class="ko-rail-tile active" href="https://rvanveshana.com" target="_blank" rel="noopener" data-kp-slide="0" data-kp-weight="3"><div class="ko-rail-orb"><img class="ko-rail-logo" src="https://rvanveshana.com/assets/logos/logo1.svg" alt="RV Anveshana" loading="lazy"></div><strong>RV Anveshana</strong><span class="ko-rail-tier">PLATINUM</span></a>
+<a class="ko-rail-join" href="https://razorpay.me/@ravikiranabyadarahalli" target="_blank" rel="noopener">&hearts; Become a Sponsor</a>
+</div>
+</nav></div><script>const DP="../../";const CUR_VER="v0.1";function safeHref(u){const s=String(u||'').trim();const p=s.replace(/[\u0000-\u0020\u007f]+/g,'').toLowerCase();if(p.startsWith('javascript:')||p.startsWith('vbscript:')||p.startsWith('data:'))return '#';return s;}function safeVer(v){const s=String(v||'').trim();return /^[A-Za-z0-9._-]+$/.test(s)?s:'';}let IDX=[];fetch(DP+'search_index.json').then(r=>r.json()).then(d=>{if(Array.isArray(d))IDX=d;}).catch(()=>{});fetch(DP+'../versions.json').then(r=>r.json()).then(d=>{if(!d||!Array.isArray(d.versions))return;const s=document.querySelector('select.ver');if(!s)return;s.textContent='';d.versions.forEach(raw=>{const v=safeVer(raw);if(!v)return;const opt=document.createElement('option');opt.value=DP+'../'+encodeURIComponent(v)+'/';opt.textContent=v;if(v===CUR_VER)opt.selected=true;s.appendChild(opt);});}).catch(()=>{});function openSearch(){const m=document.getElementById('search-modal');if(!m)return;m.classList.add('open');const inp=document.getElementById('qm');if(inp){inp.focus();inp.select();}}function closeSearch(){const m=document.getElementById('search-modal');if(m)m.classList.remove('open');}function setSearchMsg(box,msg){box.textContent='';const d=document.createElement('div');d.className='s-empty';d.textContent=msg;box.appendChild(d);}function runSearch(v){const box=document.getElementById('search-hits');if(!box)return;const q=String(v||'').trim().toLowerCase();if(!q){setSearchMsg(box,'Type to search guides, classes, methods, and functions...');return;}const hits=IDX.filter(x=>(String(x.title||'')+' '+String(x.kind||'')+' '+String(x.summary||'')).toLowerCase().includes(q)).slice(0,15);if(!hits.length){setSearchMsg(box,'No matching results.');return;}box.textContent='';hits.forEach(h=>{const a=document.createElement('a');a.href=safeHref(DP+String(h.url||''));a.addEventListener('click',closeSearch);const st=document.createElement('strong');st.textContent=String(h.title||'');const sp=document.createElement('span');sp.className='s-kind';sp.textContent=String(h.kind||'');const sm=document.createElement('small');sm.textContent=String(h.summary||'');a.appendChild(st);a.appendChild(sp);a.appendChild(sm);box.appendChild(a);});}document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}else if(e.key==='Escape'){closeSearch();}});function copyCode(b){const t=b.nextElementSibling.innerText;navigator.clipboard&&navigator.clipboard.writeText(t);b.innerText='Copied';setTimeout(()=>b.innerText='Copy',1200);}function syncThemeIcons(){const l=document.body.classList.contains('light');const sun=document.getElementById('ico-sun');const moon=document.getElementById('ico-moon');if(sun&&moon){sun.style.display=l?'none':'block';moon.style.display=l?'block':'none';}}function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('kd_thm',document.body.classList.contains('light')?'light':'dark');syncThemeIcons();}function toggleMenu(){const s=document.querySelector('aside.sidebar');const ov=document.getElementById('nav-overlay');if(s)s.classList.toggle('open');if(ov)ov.classList.toggle('open');}if(localStorage.getItem('kd_thm')==='light')document.body.classList.add('light');syncThemeIcons();(function(){const KW=/\b(def|class|kriya|roopa|from|import|as|return|if|elif|else|for|in|while|try|except|finally|with|async|await|match|case|raise|pass|break|continue|and|or|not|true|false|none|const|var|fn|pub|struct|enum|export|let|function|SELECT|FROM|WHERE|CREATE|TABLE|INSERT|INTO|VALUES|ORDER|BY|LIMIT|INDEX|ON)\b/g;const TY=/\b(int|float|str|bool|list|dict|set|tuple|void|any|f32|f64|u8|u32|i32|i64|Signal|App|Element|Model|QuerySet|OnnxSession|ModelHub|VectorIndex|PhashIndex|ImageContext|TestSuite)\b/g;function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}function hiLine(line,lang){let out='',i=0,n=line.length;while(i<n){const c=line[i];if((lang!=='css'&&lang!=='json'&&c==='#')||((lang==='zig'||lang==='js'||lang==='ts'||lang==='c'||lang==='css')&&c==='/'&&line[i+1]==='/'&&(i===0||line[i-1]!==':'))){out+='<span class="tok-com">'+escHtml(line.slice(i))+'</span>';break;}if(c==='"'||c==="'"){let j=i+1;while(j<n&&(line[j]!==c||line[j-1]==='\\'))j++;j=Math.min(n,j+1);out+='<span class="tok-str">'+escHtml(line.slice(i,j))+'</span>';i=j;continue;}if(c==='@'&&/[A-Za-z_]/.test(line[i+1]||'')){let j=i+1;while(j<n&&/[A-Za-z0-9_.]/.test(line[j]))j++;out+='<span class="tok-dec">'+escHtml(line.slice(i,j))+'</span>';i=j;continue;}if(/[0-9]/.test(c)&&(i===0||!/[A-Za-z0-9_]/.test(line[i-1]))){let j=i+1;while(j<n&&/[0-9a-fA-Fx._]/.test(line[j]))j++;out+='<span class="tok-num">'+escHtml(line.slice(i,j))+'</span>';i=j;continue;}if(/[A-Za-z_]/.test(c)){let j=i+1;while(j<n&&/[A-Za-z0-9_]/.test(line[j]))j++;const w=line.slice(i,j);if(KW.test(w)){KW.lastIndex=0;out+='<span class="tok-kw">'+escHtml(w)+'</span>';}else if(TY.test(w)){TY.lastIndex=0;out+='<span class="tok-ty">'+escHtml(w)+'</span>';}else if(line[j]==='('){out+='<span class="tok-fn">'+escHtml(w)+'</span>';}else{out+=escHtml(w);}i=j;continue;}out+=escHtml(c);i++;}return out;}document.querySelectorAll('pre code').forEach(el=>{const m=(el.className||'').match(/language-([a-z0-9_-]+)/i);const lang=m?m[1].toLowerCase():'kirana';if(lang==='text'||lang==='plain')return;const raw=el.textContent||'';el.innerHTML=raw.split('\n').map(l=>hiLine(l,lang)).join('\n');});const tocLinks=Array.from(document.querySelectorAll('nav.toc a[href^="#"]'));if(tocLinks.length){const targets=tocLinks.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);const setActive=id=>tocLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));const onScroll=()=>{let cur=targets[0]?targets[0].id:'';for(const el of targets){if(el.getBoundingClientRect().top<=100)cur=el.id;}if(cur)setActive(cur);};window.addEventListener('scroll',onScroll,{passive:true});onScroll();}document.querySelectorAll('.ko-hero-tile,.ko-open-tile').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');if(c.classList.contains('ko-hero-tile')){const rx=((y/r.height)-.5)*-7,ry=((x/r.width)-.5)*7;c.style.transform='perspective(600px) rotateX('+rx.toFixed(1)+'deg) rotateY('+ry.toFixed(1)+'deg) translateY(-2px)';}});c.addEventListener('mouseleave',()=>{c.style.transform='';});});document.querySelectorAll('.ko-rail').forEach(b=>{const slides=Array.from(b.querySelectorAll('.ko-rail-tile'));const dots=Array.from(b.querySelectorAll('.ko-rail-dot'));if(slides.length<2)return;const order=[];slides.forEach((s,i)=>{const w=Math.max(1,parseInt(s.getAttribute('data-kp-weight')||'1',10));for(let k=0;k<w;k++)order.push(i);});for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=order[i];order[i]=order[j];order[j]=t;}let pos=0,paused=false;const showIdx=idx=>{slides.forEach((s,i)=>s.classList.toggle('active',i===idx));dots.forEach((d,i)=>d.classList.toggle('active',i===idx));};showIdx(order[0]);dots.forEach(d=>d.addEventListener('click',()=>{const target=parseInt(d.getAttribute('data-kp-go')||'0',10);const p=order.indexOf(target);if(p>=0)pos=p;showIdx(target);}));b.addEventListener('mouseenter',()=>{paused=true;});b.addEventListener('mouseleave',()=>{paused=false;});setInterval(()=>{if(paused)return;const prev=order[pos];let tries=0;do{pos=(pos+1)%order.length;tries++;}while(order[pos]===prev&&tries<order.length);showIdx(order[pos]);},parseInt(b.getAttribute('data-kp-rot')||'6000',10));});document.querySelectorAll('[data-kp-shuffle="tier"]').forEach(g=>{const kids=Array.from(g.children);const fixed=kids.filter(el=>el.getAttribute('data-kp-pin')==='end');const pool=kids.filter(el=>el.getAttribute('data-kp-pin')!=='end');if(pool.length<2)return;for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t;}pool.concat(fixed).forEach(el=>g.appendChild(el));});(function(){const sb=document.querySelector('aside.sidebar');if(!sb)return;const K='kd_sidebar_scroll';const saved=sessionStorage.getItem(K);if(saved!==null){sb.scrollTop=parseInt(saved,10)||0;}const act=sb.querySelector('a.active');if(act){const sr=sb.getBoundingClientRect();const ar=act.getBoundingClientRect();if(ar.top<sr.top||ar.bottom>sr.bottom){act.scrollIntoView({block:'center',behavior:'instant'});}}const save=()=>sessionStorage.setItem(K,String(sb.scrollTop));sb.addEventListener('scroll',save,{passive:true});sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',save));})();})();</script><script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';const isLight=document.body.classList.contains('light');mermaid.initialize({startOnLoad:true,theme:isLight?'default':'dark',securityLevel:'strict',fontFamily:'system-ui,sans-serif'});</script></body></html>
