@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /kirana-embedded/latest/
+Disallow: /kirana-embedded/v*/
+Sitemap: https://rvanveshana.github.io/kirana-embedded/sitemap.xml

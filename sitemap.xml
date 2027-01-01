@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/</loc><priority>1.0</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/guides/adding-a-board/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/guides/architecture/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/guides/boards-catalog/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/guides/drivers-and-examples/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/guides/microcontrollers-101/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/guides/peripherals-and-buses/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/guides/quickstart-and-flashing/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/guides/rtos-usb-wifi-ble/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/api/display-ssd1306/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/api/protocol-modbus-rtu/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/api/sensors-bme280/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/api/sensors-mpu6050/</loc><priority>0.8</priority></url>
+<url><loc>https://rvanveshana.github.io/kirana-embedded/latest/api/storage-w25q-flash/</loc><priority>0.8</priority></url>
+</urlset>
