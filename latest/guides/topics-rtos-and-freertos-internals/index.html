@@ -1,0 +1,526 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a0c10'/%3E%3Ccircle cx='32' cy='32' r='11' fill='%2314b8a6'/%3E%3Cg stroke='%2314b8a6' stroke-width='4' stroke-linecap='round'%3E%3Cline x1='32' y1='8' x2='32' y2='16'/%3E%3Cline x1='32' y1='48' x2='32' y2='56'/%3E%3Cline x1='8' y1='32' x2='16' y2='32'/%3E%3Cline x1='48' y1='32' x2='56' y2='32'/%3E%3Cline x1='15' y1='15' x2='21' y2='21'/%3E%3Cline x1='43' y1='43' x2='49' y2='49'/%3E%3Cline x1='49' y1='15' x2='43' y2='21'/%3E%3Cline x1='21' y1='43' x2='15' y2='49'/%3E%3C/g%3E%3C/svg%3E"><title>RTOS &amp; FreeRTOS Internals (From Zero to Multi-Task Firmware) &mdash; KiranaEmbedded</title><meta name="description" content="Learn how RTOS tasks, context switching, queues, mutexes, and stack sizing work from scratch, and build safe FreeRTOS firmware in KiranaLang."><meta name="author" content="Ravikirana Byadarahalli"><meta name="theme-color" content="#0a0c10"><meta name="robots" content="index, follow"><link rel="canonical" href="https://rvanveshana.github.io/kirana-embedded/latest/guides/topics-rtos-and-freertos-internals/"><meta property="og:type" content="website"><meta property="og:site_name" content="KiranaEmbedded"><meta property="og:title" content="RTOS &amp; FreeRTOS Internals (From Zero to Multi-Task Firmware) &mdash; KiranaEmbedded"><meta property="og:description" content="Learn how RTOS tasks, context switching, queues, mutexes, and stack sizing work from scratch, and build safe FreeRTOS firmware in KiranaLang."><meta property="og:url" content="https://rvanveshana.github.io/kirana-embedded/latest/guides/topics-rtos-and-freertos-internals/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="RTOS &amp; FreeRTOS Internals (From Zero to Multi-Task Firmware) &mdash; KiranaEmbedded"><meta name="twitter:description" content="Learn how RTOS tasks, context switching, queues, mutexes, and stack sizing work from scratch, and build safe FreeRTOS firmware in KiranaLang."><script type="application/ld+json">{"author":{"@type":"Person","name":"Ravikirana Byadarahalli"},"@context":"https://schema.org","url":"https://rvanveshana.github.io/kirana-embedded/latest/guides/topics-rtos-and-freertos-internals/","publisher":{"url":"https://rvanveshana.com","@type":"Organization","name":"RV Anveshana"},"description":"Learn how RTOS tasks, context switching, queues, mutexes, and stack sizing work from scratch, and build safe FreeRTOS firmware in KiranaLang.","@type":"TechArticle","headline":"RTOS & FreeRTOS Internals (From Zero to Multi-Task Firmware) - KiranaEmbedded"}</script><style>:root{--bg:#0a0d12;--surface:#10151e;--surface2:#161e2c;--surface3:#1e293b;--border:#243044;--text:#e6edf3;--muted:#94a3b8;--accent:#0ea5e9;--accent-dark:#0d9488;--tok-kw:#ff7b72;--tok-str:#a5d6ff;--tok-num:#79c0ff;--tok-com:#8b949e;--tok-fn:#d2a8ff;--tok-ty:#ffa657;--tok-dec:#7ee787;}body.light{--bg:#fcfcfd;--surface:#ffffff;--surface2:#f3f6fa;--surface3:#e6ecf4;--border:#d4dde8;--text:#0f172a;--muted:#475569;--tok-kw:#cf222e;--tok-str:#0a3069;--tok-num:#0550ae;--tok-com:#6e7781;--tok-fn:#6f42c1;--tok-ty:#953800;--tok-dec:#116329;}*{box-sizing:border-box}html,body{margin:0;padding:0;max-width:100%;overflow-x:clip;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.72;scroll-behavior:smooth;-webkit-font-smoothing:antialiased}a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}a:hover{text-decoration-thickness:2px}img{max-width:100%;height:auto}header{position:sticky;top:0;z-index:50;height:58px;width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--surface);border-bottom:1px solid var(--border);gap:10px}.brand-wrap{display:flex;align-items:center;gap:10px;min-width:0}.brand{font-weight:800;letter-spacing:-.01em;color:var(--accent);text-decoration:none;font-size:1.06rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.top-right{display:flex;align-items:center;gap:8px;flex-shrink:0}.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;cursor:pointer;text-decoration:none;flex-shrink:0}.icon-btn:hover{border-color:var(--accent);color:var(--accent)}.menu-btn{display:none}.search-trigger{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:var(--surface2);color:var(--muted);border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:.85rem}.search-trigger:hover{border-color:var(--accent);color:var(--text)}.search-trigger kbd{font-size:.7rem;padding:1px 5px;border:1px solid var(--border);border-radius:4px;background:var(--surface)}select.ver{height:34px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:0 8px;font-size:.84rem;cursor:pointer;max-width:98px}.ver-banner{background:#422006;color:#fef3c7;border-bottom:1px solid #92400e;text-align:center;padding:8px 14px;font-size:.86rem}.ver-banner a{color:#fde68a;font-weight:700}.layout{display:flex;align-items:flex-start;width:100%;min-height:calc(100vh - 58px)}aside.sidebar{width:278px;flex-shrink:0;position:sticky;top:58px;height:calc(100vh - 58px);background:var(--surface);border-right:1px solid var(--border);padding:14px 14px 28px;overflow-y:auto}aside.sidebar h3{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:18px 0 6px;padding:6px 10px 2px;border-top:1px solid var(--border)}aside.sidebar h3:first-child{margin-top:2px;border-top:none}aside.sidebar a{display:block;padding:6px 10px;border-radius:6px;border-left:2px solid transparent;color:var(--text);text-decoration:none;font-size:.88rem;line-height:1.4;margin:1px 0}aside.sidebar a:hover{background:var(--surface2);color:var(--accent)}aside.sidebar a.active{background:var(--surface2);color:var(--accent);border-left-color:var(--accent);font-weight:650}main{flex:1;min-width:0;max-width:860px;padding:28px 40px 44px;margin:0 auto}.breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:.8rem;color:var(--muted);margin-bottom:14px}.breadcrumb a{color:var(--muted);text-decoration:none}.breadcrumb a:hover{color:var(--accent)}.breadcrumb .bc-sep{opacity:.55}main h1{font-size:2.05rem;line-height:1.22;letter-spacing:-.02em;margin:0 0 14px}main h2,main h3,section.api-card,div.method-item{scroll-margin-top:76px}main h2{font-size:1.38rem;margin:2.2rem 0 .85rem;padding-bottom:7px;border-bottom:1px solid var(--border);letter-spacing:-.01em}main h3{font-size:1.1rem;margin:1.55rem 0 .6rem}main h4{font-size:.96rem;margin:1.2rem 0 .45rem}main p{margin:.75rem 0}main ul,main ol{padding-left:1.4rem;margin:.7rem 0}main li{margin:.32rem 0}main blockquote{margin:14px 0;padding:8px 16px;border-left:3px solid var(--border);color:var(--muted);background:var(--surface)}nav.toc{width:236px;flex-shrink:0;padding:18px 16px 14px;border-left:1px solid var(--border);font-size:.82rem;position:sticky;top:58px;height:calc(100vh - 58px);display:flex;flex-direction:column;overflow:hidden}.toc-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding-right:4px}.toc-scroll h3{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.09em;color:var(--muted);margin:0 0 10px}.toc-scroll>a{display:block;padding:4px 0 4px 10px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;transition:color .15s,border-color .15s}.toc-scroll>a.toc-h3{padding-left:20px}.toc-scroll>a:hover{color:var(--text)}.toc-scroll>a.active{color:var(--accent);border-left-color:var(--accent);font-weight:600}.badge-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 14px}.badge-link{display:inline-flex;line-height:1}.badge-link img{height:22px;border-radius:4px}.doc-figure{margin:18px 0;padding:10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;text-align:center}.doc-figure img{border-radius:6px;display:block;margin:0 auto}.doc-figure figcaption{margin-top:8px;font-size:.82rem;color:var(--muted)}.mermaid-card{margin:16px 0;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow-x:auto;text-align:center}.api-header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}.api-header h1{margin:0}.api-index{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin:16px 0 22px}.api-index-lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px}.api-index-chips{display:flex;flex-wrap:wrap;gap:7px}.api-chip{display:inline-block;padding:3px 9px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);font-family:ui-monospace,Consolas,monospace;font-size:.8rem;color:var(--text);text-decoration:none}.api-chip:hover{border-color:var(--accent);color:var(--accent)}.kind-pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.66rem;font-weight:800;letter-spacing:.07em;vertical-align:middle}.kind-mod{background:rgba(20,184,166,.16);color:#2dd4bf;border:1px solid rgba(20,184,166,.4)}body.light .kind-mod{color:#0f766e}.kind-cls{background:rgba(245,158,11,.16);color:#fbbf24;border:1px solid rgba(245,158,11,.4)}body.light .kind-cls{color:#b45309}.kind-mth{background:rgba(99,102,241,.16);color:#818cf8;border:1px solid rgba(99,102,241,.4)}body.light .kind-mth{color:#4338ca}.kind-fn{background:rgba(16,185,129,.16);color:#34d399;border:1px solid rgba(16,185,129,.4)}body.light .kind-fn{color:#047857}.api-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px 22px;margin:18px 0;overflow-x:auto}.sig{font-family:ui-monospace,Consolas,monospace;font-size:.95rem;padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:12px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}.sig-sm{font-family:ui-monospace,Consolas,monospace;font-size:.88rem;color:var(--text);margin-bottom:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.sig-call{display:inline;word-break:break-word}.anchor-link{margin-left:auto;color:var(--muted);text-decoration:none;font-size:.85rem;opacity:.45;padding:0 4px}.anchor-link:hover{opacity:1;color:var(--accent)}.method-item{border-left:3px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0;padding:13px 16px;margin:14px 0}.sym-name{color:var(--tok-fn);font-weight:700}.arg-name{color:var(--text);font-weight:600}.arg-punct{color:var(--muted)}.arg-def{color:var(--tok-num)}.kw{color:var(--tok-kw);font-weight:700}.ty{color:var(--tok-ty);font-weight:600}.arr{color:var(--muted)}.base-cls{color:var(--tok-ty)}.kdoc-badges{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.badge-since{display:inline-block;background:rgba(20,184,166,.16);color:#5eead4;border:1px solid rgba(20,184,166,.4);padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600}body.light .badge-since{background:#f0fdfa;color:#0f766e;border-color:#99f6e4}.badge-dep{display:inline-block;background:#7f1d1d;color:#fecaca;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:600}.kdoc-summary p{margin:.45rem 0 .85rem}.kdoc-sec h4{font-size:.74rem;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin:14px 0 6px}.kdoc-ret{display:flex;align-items:baseline;gap:10px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;margin:10px 0;font-size:.9rem}.ret-lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);flex-shrink:0}.err-ty{color:var(--tok-kw)}.kdoc-see{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:10px;font-size:.84rem;color:var(--muted)}.kdoc-see-lbl{font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}.callout{border-left:4px solid var(--accent);background:var(--surface2);border-radius:0 8px 8px 0;padding:11px 15px;margin:14px 0}.callout p{margin:.35rem 0}.callout-title{font-weight:800;font-size:.72rem;letter-spacing:.08em;margin-bottom:4px;color:var(--accent)}.callout-warning{border-left-color:#f59e0b}.callout-warning .callout-title{color:#f59e0b}.callout-important{border-left-color:#a855f7}.callout-important .callout-title{color:#a855f7}.callout-tip{border-left-color:#10b981}.callout-tip .callout-title{color:#10b981}.code-wrap{position:relative;margin:14px 0;max-width:100%}.code-lang{position:absolute;top:6px;left:12px;font-size:.68rem;font-weight:700;text-transform:uppercase;color:var(--muted);letter-spacing:.06em}pre{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:28px 14px 14px;overflow-x:auto;font-size:.85rem;line-height:1.58;max-width:100%}.copy-btn{position:absolute;top:6px;right:8px;background:var(--surface);color:var(--muted);border:1px solid var(--border);border-radius:5px;padding:2px 8px;font-size:.72rem;cursor:pointer}.copy-btn:hover{color:var(--text);border-color:var(--accent)}code{display:inline-block;max-width:100%;line-height:1.45;vertical-align:baseline;overflow-wrap:anywhere;background:rgba(20,184,166,.12);color:#5eead4;border:1px solid rgba(20,184,166,.26);padding:1px 6px;border-radius:5px;font-family:ui-monospace,Consolas,monospace;font-size:.85em;font-weight:500}body.light code{background:#eefcf9;color:#0f766e;border-color:#b2f5ea}pre code,body.light pre code{display:inline;max-width:none;line-height:inherit;background:none;color:inherit;border:none;padding:0;font-weight:400}.tok-kw{color:var(--tok-kw);font-weight:600}.tok-str{color:var(--tok-str)}.tok-num{color:var(--tok-num)}.tok-com{color:var(--tok-com);font-style:italic}.tok-fn{color:var(--tok-fn)}.tok-ty{color:var(--tok-ty)}.tok-dec{color:var(--tok-dec)}.table-wrap{overflow-x:auto;margin:14px 0;max-width:100%;border:1px solid var(--border);border-radius:10px}table{width:100%;border-collapse:collapse;font-size:.9rem}thead th{background:var(--surface3);color:var(--text);font-size:.74rem;text-transform:uppercase;letter-spacing:.06em;font-weight:700;padding:10px 12px;text-align:left;border-bottom:2px solid var(--accent)}tbody td{padding:9px 12px;border-top:1px solid var(--border);vertical-align:top}tbody tr:nth-child(even){background:rgba(255,255,255,.02)}body.light tbody tr:nth-child(even){background:#f8fafc}tbody tr:hover{background:rgba(20,184,166,.06)}tbody td:first-child code{color:var(--accent);font-weight:600;background:rgba(20,184,166,.1);border-color:rgba(20,184,166,.3)}.pager{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:36px}.pager-card{display:block;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:12px 15px;text-decoration:none;color:var(--text)}.pager-card small{display:block;color:var(--muted);font-size:.76rem}.pager-card.right{text-align:right}.pager-card:hover{border-color:var(--accent)}#search-modal{position:fixed;inset:0;background:rgba(0,0,0,.62);display:none;align-items:flex-start;justify-content:center;padding:70px 14px 20px;z-index:100}#search-modal.open{display:flex}.search-box{width:100%;max-width:580px;background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:0 20px 48px rgba(0,0,0,.45)}.search-head{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}.search-head input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:.96rem}#search-hits{max-height:380px;overflow-y:auto;padding:8px}#search-hits a{display:block;padding:8px 10px;border-radius:7px;color:var(--text);text-decoration:none}#search-hits a:hover{background:var(--surface2)}#search-hits .s-kind{margin-left:8px;font-size:.7rem;font-weight:700;text-transform:uppercase;color:var(--accent)}#search-hits small{display:block;color:var(--muted);font-size:.8rem;margin-top:2px}.s-empty{padding:14px;color:var(--muted);font-size:.88rem;text-align:center}#nav-overlay{display:none;position:fixed;inset:58px 0 0 0;background:rgba(0,0,0,.5);z-index:55}#nav-overlay.open{display:block}footer{margin-top:40px;padding-top:18px;border-top:1px solid var(--border);color:var(--muted);font-size:.82rem;line-height:1.6}.footer-custom{margin-top:8px}@media(max-width:1120px){nav.toc{display:none}}@media(max-width:820px){.menu-btn{display:inline-flex}.search-label,.search-trigger kbd{display:none}.search-trigger{width:34px;padding:0;justify-content:center}header{padding:0 10px;gap:6px}.top-right{gap:6px}aside.sidebar{display:none;position:fixed;top:58px;left:0;bottom:0;width:278px;max-width:84vw;z-index:60}aside.sidebar.open{display:block}main{padding:18px 14px;width:100%}main h1{font-size:1.6rem}.pager{grid-template-columns:1fr}}body:not(.light) .ko-logo-light{display:none}body.light .ko-logo-dark{display:none}@keyframes ko-rot{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}@keyframes ko-rot-rev{0%{transform:rotate(360deg)}100%{transform:rotate(0deg)}}@keyframes ko-marquee{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-33.333%,0,0)}}.ko-gallery{position:relative;margin:42px 0 18px;border-radius:18px;background:#080a0f;color:#f1f5f9;border:1px solid #1e293b;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.28)}.ko-horizon{position:absolute;top:0;left:12%;right:12%;height:1px;background:linear-gradient(90deg,transparent,#f59e0b 35%,#14b8a6 65%,transparent);opacity:.9}.ko-nebula{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 0%,rgba(245,158,11,.13),transparent 68%),radial-gradient(50% 50% at 50% 100%,rgba(20,184,166,.12),transparent 70%);pointer-events:none}.ko-wrap{position:relative;z-index:1;padding:34px 28px 26px;text-align:center}.ko-hdr{margin-bottom:26px}.ko-eyebrow{display:inline-block;font-size:.66rem;font-weight:800;letter-spacing:.2em;color:#5eead4;margin-bottom:6px}.ko-hdr h2{margin:0!important;padding:0!important;border:none!important;font-size:1.38rem;font-weight:700;color:#f8fafc;letter-spacing:-.01em}.ko-orbit-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;max-width:680px;margin:0 auto}.ko-hero-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px;padding:24px 18px;border-radius:16px;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(245,158,11,.16),transparent 70%),rgba(17,22,33,.82);border:1px solid rgba(148,163,184,.18);text-decoration:none;color:#f8fafc;overflow:hidden;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;transform-style:preserve-3d}.ko-hero-tile:hover{border-color:rgba(245,158,11,.55);box-shadow:0 16px 38px rgba(0,0,0,.45),0 0 28px rgba(245,158,11,.14)}.ko-rings{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.ko-ring{position:absolute;border-radius:50%;border:1px solid rgba(148,163,184,.13)}.ko-ring.r1{width:118px;height:118px;animation:ko-rot 18s linear infinite}.ko-ring.r2{width:168px;height:168px;border-style:dashed;border-color:rgba(94,234,212,.14);animation:ko-rot-rev 28s linear infinite}.ko-ring i{position:absolute;top:-3px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#f59e0b;box-shadow:0 0 10px #f59e0b}.ko-ring.r2 i{background:#14b8a6;box-shadow:0 0 10px #14b8a6;width:5px;height:5px;top:-2.5px}.ko-core{position:relative;z-index:2;width:72px;height:72px;border-radius:50%;display:flex;align-items:center;justify-content:center;padding:12px;background:radial-gradient(circle at 30% 30%,rgba(30,41,59,.95),rgba(9,11,16,.98));border:1px solid rgba(255,255,255,.14);box-shadow:0 0 30px rgba(20,184,166,.22);margin-bottom:14px;transition:transform .22s ease,box-shadow .22s ease}.ko-hero-tile:hover .ko-core{transform:scale(1.07);box-shadow:0 0 38px rgba(245,158,11,.35)}.ko-emblem{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain}.ko-brand{position:relative;z-index:2;font-size:1.12rem;font-weight:700;letter-spacing:-.01em;color:#f8fafc}.ko-tier-tag{position:relative;z-index:2;margin-top:5px;font-size:.6rem;font-weight:800;letter-spacing:.16em;color:#fbbf24}.ko-open-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:210px;padding:24px 18px;border-radius:16px;background:radial-gradient(220px circle at var(--mx,50%) var(--my,50%),rgba(20,184,166,.13),transparent 70%),rgba(15,20,30,.45);border:1px dashed rgba(148,163,184,.28);text-decoration:none;color:#cbd5e1;transition:border-color .2s,color .2s,background .2s}.ko-open-tile:hover{border-color:#5eead4;color:#f8fafc;background:rgba(20,184,166,.07)}.ko-plus{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1.4rem;font-weight:300;color:#5eead4;border:1px solid rgba(94,234,212,.35);margin-bottom:12px;transition:transform .2s,box-shadow .2s}.ko-open-tile:hover .ko-plus{transform:rotate(90deg) scale(1.06);box-shadow:0 0 20px rgba(20,184,166,.35)}.ko-open-tile strong{font-size:1rem;font-weight:700;color:#f8fafc}.ko-open-sub{margin-top:4px;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8}.ko-gold-wrap,.ko-backers-wrap{margin-top:22px}.ko-sub-lbl{font-size:.63rem;font-weight:800;letter-spacing:.16em;color:#64748b;margin-bottom:10px}.ko-gold-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;max-width:680px;margin:0 auto}.ko-gold-tile{display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border-radius:11px;background:rgba(17,22,33,.75);border:1px solid rgba(148,163,184,.14);color:#e2e8f0;text-decoration:none;font-size:.88rem;font-weight:600;transition:border-color .16s,transform .16s}.ko-gold-tile:hover{border-color:#5eead4;transform:translateY(-1px)}.ko-gold-logo{max-height:24px;max-width:90px;object-fit:contain}.ko-mono{font-weight:800;font-size:1.1rem;color:#5eead4}.ko-mono-sm{font-weight:800;font-size:.8rem;color:#5eead4}.ko-marquee{overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}.ko-marquee-track{display:flex;width:max-content;gap:12px;animation:ko-marquee 24s linear infinite}.ko-marquee:hover .ko-marquee-track{animation-play-state:paused}.ko-backer{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(17,22,33,.85);border:1px solid rgba(148,163,184,.16);color:#e2e8f0;text-decoration:none;font-size:.8rem;font-weight:600;white-space:nowrap}.ko-backer:hover{border-color:#fbbf24}.ko-av,.ko-av-t{width:20px;height:20px;border-radius:50%;object-fit:cover;display:inline-flex;align-items:center;justify-content:center;font-size:.64rem;font-weight:800;background:rgba(245,158,11,.18);color:#fbbf24}.ko-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid rgba(148,163,184,.14)}.ko-act{display:inline-flex;align-items:center;gap:6px;padding:7px 15px;border-radius:999px;font-size:.8rem;font-weight:600;text-decoration:none;transition:transform .15s,border-color .15s,background .15s}.ko-act:hover{transform:translateY(-1px)}.ko-act-warm{background:rgba(245,158,11,.14);color:#fde68a!important;border:1px solid rgba(245,158,11,.42)}.ko-act-warm:hover{background:rgba(245,158,11,.24)}.ko-act-ghost{background:rgba(255,255,255,.04);color:#cbd5e1!important;border:1px solid rgba(148,163,184,.22)}.ko-act-ghost:hover{border-color:#5eead4;color:#f8fafc!important}.ko-rail{flex-shrink:0;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}.ko-rail-lbl{font-size:.64rem;font-weight:800;letter-spacing:.14em;color:var(--muted);margin-bottom:8px}.ko-rail-tile{display:none;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:14px 10px;border-radius:12px;background:#0a0d14;border:1px solid #1e293b;text-decoration:none;color:#f8fafc;transition:border-color .18s,transform .18s,box-shadow .18s}.ko-rail-tile.active{display:flex}.ko-rail-tile:hover{border-color:rgba(245,158,11,.55);transform:translateY(-1px);box-shadow:0 8px 22px rgba(0,0,0,.28)}.ko-rail-orb{width:44px;height:44px;border-radius:50%;padding:7px;background:rgba(30,41,59,.75);border:1px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center}.ko-rail-logo{max-width:100%;max-height:100%;object-fit:contain}.ko-rail-tile strong{font-size:.86rem;font-weight:700;color:#f8fafc}.ko-rail-tier{font-size:.58rem;font-weight:800;letter-spacing:.13em;color:#fbbf24}.ko-rail-dots{display:flex;justify-content:center;gap:5px;margin-top:7px}.ko-rail-dot{width:14px;height:3px;border-radius:3px;border:none;background:var(--border);cursor:pointer;padding:0}.ko-rail-dot.active{background:var(--accent);width:22px}.ko-rail-join{display:block;margin-top:8px;text-align:center;font-size:.73rem;font-weight:600;color:var(--muted)!important;text-decoration:none;padding:5px 8px;border-radius:8px;border:1px solid var(--border);transition:color .15s,border-color .15s}.ko-rail-join:hover{color:var(--accent)!important;border-color:var(--accent)}.ko-mob{display:none;margin-top:26px;padding:12px 14px;border-radius:12px;background:#0a0d14;color:#f8fafc;border:1px solid #1e293b;align-items:center;justify-content:space-between;gap:10px}.ko-mob-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#f8fafc;min-width:0}.ko-mob-brand small{display:block;font-size:.58rem;letter-spacing:.12em;color:#5eead4;font-weight:800}.ko-mob-brand strong{font-size:.88rem}.ko-mob-logo{width:30px;height:30px;object-fit:contain;flex-shrink:0}.ko-mob-btn{padding:6px 12px;border-radius:999px;background:rgba(245,158,11,.16);color:#fde68a!important;border:1px solid rgba(245,158,11,.42);font-size:.75rem;font-weight:700;text-decoration:none;white-space:nowrap}@media(max-width:1120px){.ko-mob{display:flex}}@media(prefers-reduced-motion:reduce){.ko-ring,.ko-marquee-track{animation:none!important}}</style></head><body><header><div class="brand-wrap"><button class="icon-btn menu-btn" onclick="toggleMenu()" aria-label="Toggle navigation"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button><a class="brand" href="../../">KiranaEmbedded</a></div><div class="top-right"><button class="search-trigger" onclick="openSearch()" aria-label="Search docs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span class="search-label">Search...</span><kbd>Ctrl K</kbd></button><select class="ver" aria-label="Documentation version" onchange="location.href=this.value"><option value="../../../latest/" selected>latest</option><option value="../../../v0.1/">v0.1</option></select><a class="icon-btn" href="https://github.com/rvanveshana/kirana-embedded" target="_blank" rel="noopener" aria-label="GitHub Repository" title="GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.11.78-.25.78-.55v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a11.04 11.04 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.41-2.69 5.38-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg></a><button class="icon-btn" onclick="toggleTheme()" aria-label="Toggle color theme" title="Toggle theme"><svg id="ico-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg><svg id="ico-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button></div></header><div id="nav-overlay" onclick="toggleMenu()"></div><div id="search-modal" onclick="if(event.target===this)closeSearch()"><div class="search-box"><div class="search-head"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="qm" type="search" placeholder="Search guides, classes, functions..." oninput="runSearch(this.value)"><button class="icon-btn" onclick="closeSearch()" aria-label="Close search">&times;</button></div><div id="search-hits"><div class="s-empty">Type to search guides, classes, methods, and functions...</div></div></div></div><div class="layout"><aside class="sidebar"><h3>Overview</h3>
+<a href="../../">Home</a>
+<h3>Tutorials</h3>
+<a href="../../guides/tutorials-01-microcontrollers-from-zero/">Tutorial 1: Microcontrollers from Zero</a>
+<a href="../../guides/tutorials-02-blink-and-uart-console/">Tutorial 2: Blink and UART Console</a>
+<a href="../../guides/tutorials-03-i2c-sensor-and-oled-display/">Tutorial 3: I2C Sensor and OLED Display</a>
+<a href="../../guides/tutorials-04-freertos-and-wifi-ble/">Tutorial 4: FreeRTOS and Wi-Fi/BLE</a>
+<h3>How-to Guides</h3>
+<a href="../../guides/how-to-add-a-custom-board/">How to Add a Custom Board</a>
+<a href="../../guides/how-to-flash-and-debug-hardware/">How to Flash and Debug Hardware</a>
+<a href="../../guides/how-to-integrate-freertos-tinyusb-espidf/">How to Integrate FreeRTOS, TinyUSB, and ESP-IDF</a>
+<a href="../../guides/how-to-use-spi-flash-and-modbus/">How to Use SPI Flash and Modbus RTU</a>
+<h3>Topic Guides</h3>
+<a href="../../guides/topics-arm-riscv-cpu-and-boot/">ARM Cortex-M, RISC-V &amp; Bare-Metal Boot Internals</a>
+<a href="../../guides/topics-clocks-mmio-dma-and-power/">Clocks, Memory-Mapped I/O (MMIO), DMA &amp; Low-Power Modes</a>
+<a href="../../guides/topics-how-kirana-embedded-works/">How the KiranaEmbedded Library Works</a>
+<a href="../../guides/topics-interface-gpio-and-interrupts/">GPIO, Digital Signals &amp; Electrical Basics</a>
+<a href="../../guides/topics-interface-i2c/">I2C Bus Explained (2-Wire Multi-Device Protocol)</a>
+<a href="../../guides/topics-interface-i2s-can-sdio-and-1wire/">Audio &amp; Specialized Buses: I2S, CAN, SDIO &amp; 1-Wire</a>
+<a href="../../guides/topics-interface-pwm-adc-and-timers/">PWM, ADC Analog Inputs &amp; Hardware Timers</a>
+<a href="../../guides/topics-interface-spi/">SPI Bus Explained (High-Speed 4-Wire Full-Duplex)</a>
+<a href="../../guides/topics-interface-uart-and-rs485/">UART, Serial Consoles &amp; RS-485 / Modbus RTU</a>
+<a href="../../guides/topics-interface-usb/">USB Explained (TinyUSB, Virtual Serial CDC &amp; HID)</a>
+<a href="../../guides/topics-interface-wifi-ble-and-radio/">Wireless Interfaces: Wi-Fi, BLE GATT &amp; Radio Stacks</a>
+<a href="../../guides/topics-peripherals-and-buses-deep-dive/">Peripherals and Buses Deep Dive</a>
+<a class="active" href="../../guides/topics-rtos-and-freertos-internals/">RTOS &amp; FreeRTOS Internals (From Zero to Multi-Task Firmware)</a>
+<a href="../../guides/topics-zero-gc-embedded-architecture/">Zero-GC Embedded Architecture</a>
+<h3>Reference</h3>
+<a href="../../guides/reference-board-map-schema/">Board Map and Catalog Schema Reference</a>
+<a href="../../guides/reference-boards-catalog/">Supported Boards Reference</a>
+<a href="../../guides/reference-drivers-api/">Drivers API Reference</a>
+<a href="../../guides/reference-hal-c-api/">HAL C API Reference</a>
+<h3>API Reference</h3>
+<a href="../../api/display-ssd1306/">display.ssd1306</a>
+<a href="../../api/protocol-modbus-rtu/">protocol.modbus_rtu</a>
+<a href="../../api/sensors-bme280/">sensors.bme280</a>
+<a href="../../api/sensors-mpu6050/">sensors.mpu6050</a>
+<a href="../../api/storage-w25q-flash/">storage.w25q_flash</a></aside><main><nav class="breadcrumb" aria-label="Breadcrumb"><a href="../../">Home</a><span class="bc-sep">/</span><span>Topic Guides</span><span class="bc-sep">/</span><strong>RTOS &amp; FreeRTOS Internals (From Zero to Multi-Task Firmware)</strong></nav><h1>RTOS &amp; FreeRTOS Internals (From Zero to Multi-Task Firmware)</h1>
+<p>Learn how RTOS tasks, context switching, queues, mutexes, and stack sizing work from scratch, and build safe FreeRTOS firmware in KiranaLang.</p>
+<p>When your firmware only blinks an LED or polls one sensor, a single <code>while true:</code> loop is simple and fast. The moment you need to sample an I2C sensor every 100 ms, answer UART commands, debounce a button, and push telemetry over Wi-Fi or BLE without anything freezing, a single loop breaks down. A <strong>Real-Time Operating System (RTOS)</strong> solves this by giving each job its own independent execution thread and deterministically switching the CPU between them in microseconds.</p>
+<hr/>
+<h2 id="1-why-an-rtos-exists-bare-metal-superloop-vs-rtos">1. Why an RTOS Exists (Bare-Metal Superloop vs. RTOS)</h2>
+<h3 id="the-classic-superloop-problem">The Classic Superloop Problem</h3>
+<p>In bare-metal firmware, everything runs sequentially inside one infinite loop (the <strong>superloop</strong>):</p>
+<div class="code-wrap"><span class="code-lang">kirana</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-kirana"># Bare-metal superloop — every slow operation stalls the entire chip
+while true:
+    if btn.read() != 0:        # Needs instant response (&lt; 20 ms)
+        handle_emergency()
+
+    led.toggle()               # Should blink steadily every 100 ms
+
+    sample: u8 = i2c.read_reg(72, 0)
+    _ = kwifi_http_post_u32(1, 10, u32(sample))   # Blocks 500 ms waiting on TCP!
+    Delay.ms(100)</code></pre></div>
+<p>While <code>kwifi_http_post_u32</code> waits 500 ms for a server reply—or while a slow temperature sensor converts—the CPU sits stuck on that single line. The LED stops blinking, incoming UART bytes overflow the hardware FIFO, and pressing the emergency button does nothing until half a second later.</p>
+<p>You can patch a superloop with non-blocking state machines and timestamp polling (<code>krtos_tick_ms()</code>), but once you mix USB, TCP/IP, BLE, displays, and PID control loops, manually slicing every blocking library into resumable state machines becomes brittle and unreadable.</p>
+<h3 id="bare-metal-superloop-vs-interrupt-driven-vs-preemptive-rtos">Bare-Metal Superloop vs. Interrupt-Driven vs. Preemptive RTOS</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Architecture</th>
+<th>How It Runs</th>
+<th>RAM Overhead</th>
+<th>Determinism &amp; Complexity</th>
+<th>Best Fit in <code>kirana-embedded</code></th>
+</tr></thead><tbody>
+<tr>
+<td><strong>Bare-Metal Superloop</strong></td>
+<td>One <code>while true:</code> loop polling flags and peripherals in order</td>
+<td>0 B kernel overhead (single stack)</td>
+<td>Simple, lowest Flash/RAM; one slow call stalls everything</td>
+<td>Ultra-tiny MCUs like <code>ch32v003_evt</code> (16 KiB Flash, 2 KiB SRAM) or single-purpose blinks</td>
+</tr>
+<tr>
+<td><strong>Interrupt-Driven (Foreground / Background)</strong></td>
+<td>Fast ISRs capture hardware events into ring buffers; main loop processes them later</td>
+<td>Minimal (ISR stack + small buffers)</td>
+<td>Sub-microsecond hardware response; hard to coordinate complex multi-step protocols</td>
+<td>Low-power sensor loggers, Modbus RTU slaves, motor PWM control loops</td>
+</tr>
+<tr>
+<td><strong>Preemptive RTOS (FreeRTOS / Zephyr)</strong></td>
+<td>Multiple independent tasks with priorities; scheduler switches CPU automatically</td>
+<td>~4–16 KiB SRAM (TCBs, task stacks, queues)</td>
+<td>High-priority tasks preempt slow I/O immediately; scales cleanly to Wi-Fi/BLE/USB</td>
+<td><code>stm32f411_blackpill</code> (128 KiB), <code>nrf52840_dk</code> (256 KiB), <code>rp2040_pico</code> (264 KiB), <code>esp32c3_devkit</code> (320 KiB), <code>stm32h743_nucleo</code> (512 KiB)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Rule of thumb:</strong> Stay bare-metal when SRAM is under 16 KiB (such as <code>boards/riscv/ch32v003_evt/linker.ld</code>, which only has 2 KiB RAM) or your firmware does one tight, predictable job. Reach for FreeRTOS as soon as you have two or more independent timing deadlines or a network/radio stack.</p>
+<hr/>
+<h2 id="2-tasks-priorities-task-control-blocks-tcbs">2. Tasks, Priorities &amp; Task Control Blocks (TCBs)</h2>
+<p>A common beginner misconception is that an RTOS makes a single-core microcontroller run two instructions at the exact same instant. It does not. A single CPU core still executes <strong>one instruction at a time</strong>, but FreeRTOS slices time and switches between tasks so rapidly that they appear to run concurrently.</p>
+<h3 id="what-a-task-actually-is-in-memory">What a Task Actually Is in Memory</h3>
+<p>Under the hood, a FreeRTOS task is just three things in Flash and SRAM:</p>
+<ol>
+<li><strong>An infinite-loop function (in Flash <code>.text</code>)</strong>: A task function never returns under normal operation. In <code>stacks/freertos/kirana_freertos_bridge.c</code>, <code>krtos_trampoline</code> calls your <code>kirana_rtos_worker(task_id)</code> and explicitly invokes <code>vTaskDelete(NULL)</code> as a safety net if it ever exits.</li>
+<li><strong>A private stack (in SRAM)</strong>: In bare-metal firmware, <code>arch/cortex_m/startup_cm.c</code> uses a single stack growing downward from <code>_estack</code> (for example <code>0x20020000</code> at the top of the 128 KiB SRAM in <code>boards/stm32/stm32f411_blackpill/linker.ld</code>). Under FreeRTOS, <strong>every task gets its own dedicated stack array in SRAM</strong> for its local variables, return addresses, and saved CPU registers. On ARM Cortex-M, interrupts and boot code run on the <strong>Main Stack Pointer (MSP)</strong>, while RTOS tasks run on the <strong>Process Stack Pointer (PSP)</strong>.</li>
+<li><strong>A Task Control Block (<code>TCB_t</code>, in SRAM)</strong>: A small C struct (~80–120 bytes) owned by the kernel that tracks:</li>
+</ol>
+<ul>
+<li><code>pxTopOfStack</code>: The exact SRAM address where this task&#39;s CPU registers were last saved when it paused.</li>
+<li><code>uxPriority</code>: Numeric priority (<code>0</code> is the lowest—reserved for the kernel&#39;s <strong>Idle Task</strong>; higher numbers mean higher priority).</li>
+<li>State list links: Places the task into the kernel&#39;s Ready list, Delayed/Blocked list, or Suspended list.</li>
+<li>Debug name and stack bounds (e.g., <code>&quot;krn&quot;</code> in <code>kirana_freertos_bridge.c</code>).</li>
+</ul>
+<p>In <code>examples/03_freertos_multitask/main.krn</code>, creating two tasks allocates two TCBs and two 1024-byte private stacks:</p>
+<div class="code-wrap"><span class="code-lang">kirana</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-kirana">_ = krtos_task_create(1, 1024, 2)   # Producer: 1024-byte stack, priority 2 (higher)
+_ = krtos_task_create(2, 1024, 1)   # Consumer: 1024-byte stack, priority 1 (lower)</code></pre></div>
+<h3 id="task-lifecycle-states">Task Lifecycle States</h3>
+<p>At any microsecond, every FreeRTOS task is in exactly one of four states:</p>
+<div class="mermaid-card"><div class="mermaid">stateDiagram-v2
+    [*] --&gt; Ready: krtos_task_create()
+    Ready --&gt; Running: Scheduler picks highest-priority task
+    Running --&gt; Ready: Preempted, time-slice ends, or krtos_yield()
+    Running --&gt; Blocked: krtos_delay_ms(), queue wait, or mutex lock
+    Blocked --&gt; Ready: Delay expires, queue item arrives, or mutex unlocks
+    Ready --&gt; Suspended: vTaskSuspend()
+    Running --&gt; Suspended: vTaskSuspend()
+    Blocked --&gt; Suspended: vTaskSuspend()
+    Suspended --&gt; Ready: vTaskResume()
+    Running --&gt; [*]: vTaskDelete(NULL)</div></div>
+<ul>
+<li><strong>Running</strong>: Currently executing instructions on the CPU core. On a single-core MCU, at most <strong>one</strong> task is Running at a time.</li>
+<li><strong>Ready</strong>: Able to run right now, waiting in the Ready list because another task of equal or higher priority holds the CPU.</li>
+<li><strong>Blocked</strong>: Sleeping efficiently—consuming <strong>0% CPU</strong>—while waiting for a timer (<code>krtos_delay_ms</code>), an incoming queue item (<code>krtos_queue_recv</code>), a queue slot (<code>krtos_queue_send</code>), or a mutex (<code>krtos_mutex_lock</code>). Every blocking call can specify a timeout so a task never hangs forever if hardware fails.</li>
+<li><strong>Suspended</strong>: Explicitly paused via <code>vTaskSuspend()</code>. Unlike Blocked tasks, Suspended tasks have no timeout and cannot wake up until another task (or ISR) calls <code>vTaskResume()</code>.</li>
+</ul>
+<blockquote>When all application tasks are Blocked (for example, both sleeping inside <code>krtos_delay_ms()</code>), FreeRTOS runs the built-in <strong>Idle Task</strong> at priority <code>0</code>, which can execute the CPU <code>WFI</code> (Wait For Interrupt) instruction to drop power consumption until the next tick or peripheral interrupt.</blockquote>
+<hr/>
+<h2 id="3-how-context-switching-works-inside-freertos">3. How Context Switching Works Inside FreeRTOS</h2>
+<p>How does FreeRTOS freeze Task A mid-function, switch to Task B, and later resume Task A at the exact machine instruction with all local variables intact? It uses three dedicated hardware exceptions built directly into ARM Cortex-M (visible right inside <code>arch/cortex_m/startup_cm.c</code>&#39;s 16-entry <code>isr_vector</code> table):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Vector Slot in <code>startup_cm.c</code></th>
+<th>Exception</th>
+<th>FreeRTOS Handler</th>
+<th>Role</th>
+</tr></thead><tbody>
+<tr>
+<td><strong>11</strong></td>
+<td><code>SVCall</code></td>
+<td><code>vPortSVCHandler</code></td>
+<td>Launches the very first task when <code>krtos_start_scheduler()</code> runs</td>
+</tr>
+<tr>
+<td><strong>14</strong></td>
+<td><code>PendSV</code></td>
+<td><code>xPortPendSVHandler</code></td>
+<td>Runs at the <strong>lowest interrupt priority</strong> to perform the actual register save/restore</td>
+</tr>
+<tr>
+<td><strong>15</strong></td>
+<td><code>SysTick</code></td>
+<td><code>xPortSysTickHandler</code></td>
+<td>Hardware timer firing every 1 ms (<code>configTICK_RATE_HZ = 1000</code>) to advance ticks and wake sleeping tasks</td>
+</tr>
+</tbody></table></div>
+<p><em>(On RISC-V 32 targets like ESP32-C3/C6, FreeRTOS uses the machine timer interrupt <code>mtimer</code> and software trap <code>ecall</code> in place of <code>SysTick</code> and <code>PendSV</code>.)</em></p>
+<h3 id="step-by-step-context-switch-sequence">Step-by-Step Context Switch Sequence</h3>
+<div class="mermaid-card"><div class="mermaid">sequenceDiagram
+    participant TaskA as Task A
+    participant SysTick as SysTick Timer
+    participant Sched as FreeRTOS Scheduler
+    participant PendSV as PendSV Handler
+    participant TaskB as Task B
+
+    Note over TaskA: Running on PSP (Task A private stack, Priority 1)
+    SysTick-&gt;&gt;Sched: 1 ms interrupt fires (configTICK_RATE_HZ = 1000)
+    Sched-&gt;&gt;Sched: Increment xTickCount and unblock expired delays
+    Note over Sched: Task B (Priority 2) moves Blocked -&gt; Ready
+    Sched-&gt;&gt;PendSV: Set PENDSVSET bit to request deferred switch
+    SysTick--&gt;&gt;PendSV: SysTick exits; PendSV tail-chains once higher IRQs finish
+    PendSV-&gt;&gt;TaskA: CPU hardware auto-pushes R0-R3, R12, LR, PC, xPSR
+    PendSV-&gt;&gt;PendSV: Save R4-R11 to Task A stack and store PSP into TCB A
+    PendSV-&gt;&gt;Sched: vTaskSwitchContext() selects highest-priority Ready TCB
+    PendSV-&gt;&gt;PendSV: Load Task B PSP from TCB B and pop R4-R11
+    PendSV-&gt;&gt;TaskB: Exception return unstacks R0-R3, R12, LR, PC, xPSR
+    Note over TaskB: Task B resumes exact instruction in microseconds</div></div>
+<p>Why does FreeRTOS split the work between <strong>SysTick</strong> and <strong>PendSV</strong> instead of switching directly inside SysTick? Because <strong>PendSV is configured at the lowest interrupt priority</strong>. If a high-priority UART, SPI, or motor-control ISR fires at the same moment as SysTick, the hardware services the peripheral ISR first and only runs <code>PendSV</code> once no time-critical interrupts remain.</p>
+<p>On a 100 MHz Cortex-M4 (<code>stm32f411_blackpill</code>), this entire register save, TCB swap, and restore takes roughly <strong>1–3 microseconds</strong> (only ~0.1–0.3% of a 1 ms tick). On a Cortex-M4F or Cortex-M7 (<code>stm32h743_nucleo</code>) with hardware floating point enabled, <code>PendSV</code> also saves/restores FPU registers (<code>S16</code>–<code>S31</code>) lazily when a task uses <code>f32</code>/<code>f64</code>.</p>
+<h3 id="three-ways-a-switch-happens">Three Ways a Switch Happens</h3>
+<ol>
+<li><strong>Priority Preemption (<code>configUSE_PREEMPTION = 1</code>)</strong>: The instant a higher-priority task becomes Ready (for example, Producer&#39;s <code>krtos_delay_ms(100)</code> expires or an ISR posts to a queue it is waiting on), the scheduler triggers <code>PendSV</code> and immediately interrupts the lower-priority Running task.</li>
+<li><strong>Preemptive Time-Slicing (<code>configUSE_TIME_SLICING = 1</code>)</strong>: If two or more Ready tasks share the <strong>same</strong> highest priority, <code>SysTick</code> rotates them round-robin every tick (every 1 ms at <code>1000 Hz</code>) so each gets a fair slice of CPU time.</li>
+<li><strong>Cooperative Yielding (<code>krtos_yield()</code>)</strong>: A task can voluntarily give up the rest of its time slice at any time by calling <code>krtos_yield()</code>, which maps directly to <code>taskYIELD()</code> (triggering <code>PendSV</code> immediately) so another Ready task of equal or higher priority can run without waiting for the next 1 ms tick.</li>
+</ol>
+<hr/>
+<h2 id="4-synchronization-inter-task-communication">4. Synchronization &amp; Inter-Task Communication</h2>
+<p>Once multiple tasks share one microcontroller, two tasks reading and writing the same global variable or peripheral register without coordination will corrupt data. If Task A is halfway through writing a 4-byte I2C transaction when Task B preempts it and writes to the same I2C bus, both devices receive garbage bytes.</p>
+<p>FreeRTOS gives you three core primitives to share data and hardware safely.</p>
+<h3 id="1-queues-thread-safe-fifo-message-passing">1. Queues (Thread-Safe FIFO Message Passing)</h3>
+<p>A <strong>Queue</strong> is a fixed-size, thread-safe FIFO buffer. Producers copy items into the tail of the queue; consumers copy items out of the head. Because FreeRTOS disables interrupts briefly while updating queue pointers, you never need manual locks around a queue.</p>
+<ul>
+<li>If the queue is <strong>empty</strong>, the consumer enters the <strong>Blocked</strong> state (0% CPU) until an item arrives or <code>timeout_ms</code> expires.</li>
+<li>If the queue is <strong>full</strong>, the producer enters the <strong>Blocked</strong> state until space opens up or <code>timeout_ms</code> expires.</li>
+</ul>
+<p>In <code>examples/03_freertos_multitask/main.krn</code>, the Producer and Consumer are completely decoupled through queue <code>0</code>:</p>
+<div class="mermaid-card"><div class="mermaid">flowchart LR
+    Sensor[&quot;I2C Sensor (0x48, Reg 0)&quot;] --&gt; Prod[&quot;Producer Task (task_id = 1, Prio 2)&quot;]
+    Prod --&gt;|&quot;krtos_queue_send(0, sample, 50)&quot;| Queue[&quot;FreeRTOS FIFO Queue g_queues[0] (16 x u32)&quot;]
+    Queue --&gt;|&quot;krtos_queue_recv(0, 250)&quot;| Cons[&quot;Consumer Task (task_id = 2, Prio 1)&quot;]
+    Cons --&gt; Led[&quot;Pin LED (toggle)&quot;]
+    Cons --&gt; Uart[&quot;Uart CONSOLE (write_byte)&quot;]</div></div>
+<p>In <code>stacks/freertos/kirana_freertos_bridge.c</code>, each queue slot (<code>queue_id</code> <code>0..3</code>) holds <strong>16 entries of <code>uint32_t</code></strong>. Notice an important contract detail in <code>hal/include/kirana_rtos.h</code>: because <code>krtos_queue_recv</code> returns <code>-1</code> (<code>i32</code>) on timeout, keep queued payload values in the non-negative range <code>0..0x7FFFFFFF</code> whenever callers test <code>val &gt;= 0</code>.</p>
+<h3 id="2-mutexes-priority-inheritance-protecting-shared-buses">2. Mutexes &amp; Priority Inheritance (Protecting Shared Buses)</h3>
+<p>A <strong>Mutex</strong> (Mutual Exclusion lock) acts like a single key to a shared hardware resource—such as an I2C bus wired to both a BME280 sensor and an SSD1306 OLED, or a shared UART console. Only the task holding the mutex may touch the peripheral; any other task calling <code>krtos_mutex_lock(mutex_id)</code> blocks until the owner calls <code>krtos_mutex_unlock(mutex_id)</code>.</p>
+<h4>Why Mutexes Matter: Priority Inversion &amp; Priority Inheritance</h4>
+<p>Imagine three tasks sharing a system:</p>
+<ul>
+<li><strong>Task Low (Priority 1)</strong> locks <code>mutex 0</code> to talk on I2C.</li>
+<li><strong>Task High (Priority 3)</strong> wakes up, needs <code>mutex 0</code>, and blocks waiting for Task Low to release it.</li>
+<li><strong>Task Medium (Priority 2)</strong> (which does not use the mutex at all) wakes up and runs heavy math.</li>
+</ul>
+<p>Because Priority 2 &gt; Priority 1, <strong>Task Medium preempts Task Low</strong>—preventing Task Low from finishing and releasing the mutex. As a result, <strong>Task High (Priority 3) is starved by Task Medium (Priority 2)</strong>! This famous bug is called <strong>Priority Inversion</strong> (it notoriously caused resets on the Mars Pathfinder spacecraft).</p>
+<p>FreeRTOS solves this automatically when you use a true mutex (<code>xSemaphoreCreateMutex()</code>, which <code>stacks/freertos/kirana_freertos_bridge.c</code> uses):</p>
+<ul>
+<li>The moment <strong>Task High</strong> blocks on a mutex owned by <strong>Task Low</strong>, FreeRTOS temporarily <strong>raises Task Low&#39;s priority to 3</strong> (<strong>Priority Inheritance</strong>).</li>
+<li>Task Medium (Priority 2) can no longer preempt Task Low.</li>
+<li>Task Low finishes its I2C transfer rapidly, calls <code>krtos_mutex_unlock(0)</code>, drops back to Priority 1, and Task High immediately runs.</li>
+</ul>
+<h3 id="3-binary-counting-semaphores-isr-to-task-signaling">3. Binary &amp; Counting Semaphores (ISR-to-Task Signaling)</h3>
+<p>While a <strong>Mutex</strong> has strict ownership (the same task that locks it must unlock it) and priority inheritance, a <strong>Semaphore</strong> is a pure signaling token with no owner:</p>
+<ul>
+<li><strong>Binary Semaphore (count <code>0</code> or <code>1</code>)</strong>: Ideal for <strong>deferred interrupt processing</strong>. A button or DMA ISR finishes in 2 microseconds, calls <code>xSemaphoreGiveFromISR()</code>, and wakes a dedicated high-priority worker task blocked on <code>xSemaphoreTake()</code> to run the heavier parsing logic outside interrupt context.</li>
+<li><strong>Counting Semaphore (count <code>0..N</code>)</strong>: Tracks how many events have arrived (for example, 5 CAN frames queued in a hardware mailbox) or manages a pool of <code>N</code> identical buffers.</li>
+</ul>
+<h3 id="4-critical-sections-the-golden-rules-of-isrs">4. Critical Sections &amp; The Golden Rules of ISRs</h3>
+<p>When a task and an ISR share a tiny multi-word structure (for example, a 64-bit counter on a 32-bit MCU), a brief <strong>critical section</strong> (<code>taskENTER_CRITICAL()</code> / <code>taskEXIT_CRITICAL()</code>) masks FreeRTOS-managed interrupts (via <code>BASEPRI</code> on Cortex-M3/M4/M7 up to <code>configMAX_SYSCALL_INTERRUPT_PRIORITY</code>) for a few CPU cycles so the update is atomic. Keep critical sections tiny—nanoseconds to a few microseconds—never wrap delays or bus I/O inside them.</p>
+<p><strong>Never break these three ISR rules in FreeRTOS:</strong></p>
+<ol>
+<li><strong>NEVER call blocking functions inside an ISR.</strong> An interrupt is not a task—it has no TCB and cannot enter the Blocked state. Calling <code>krtos_delay_ms()</code>, <code>vTaskDelay()</code>, <code>krtos_mutex_lock()</code>, <code>xQueueSend()</code>, or <code>xSemaphoreTake()</code> from an ISR corrupts kernel state or triggers a <code>configASSERT</code> fault.</li>
+<li><strong>ALWAYS use <code>FromISR</code> variants inside C interrupt handlers.</strong> Use <code>xQueueSendFromISR()</code>, <code>xQueueReceiveFromISR()</code>, or <code>xSemaphoreGiveFromISR()</code> with <code>BaseType_t woken = pdFALSE;</code>, followed by <code>portYIELD_FROM_ISR(woken);</code> at the end of the ISR so a newly unblocked high-priority task runs immediately when the interrupt exits.</li>
+<li><strong>NEVER acquire or release a Mutex from an ISR.</strong> Mutexes require task ownership and priority inheritance, which do not exist in interrupt context. Use a Binary Semaphore or Queue from ISRs instead.</li>
+</ol>
+<hr/>
+<h2 id="5-memory-stack-sizing-preventing-stack-overflow">5. Memory &amp; Stack Sizing (Preventing Stack Overflow)</h2>
+<p>Stack overflow is the #1 cause of mysterious HardFaults and silent data corruption in embedded RTOS firmware. Because <code>kirana-embedded</code> runs zero-GC firmware without a desktop virtual-memory MMU, overflowing a task&#39;s stack silently overwrites adjacent TCBs, queues, or global variables in SRAM.</p>
+<h3 id="where-task-stacks-live-in-sram">Where Task Stacks Live in SRAM</h3>
+<p>Look at a typical board linker script such as <code>boards/stm32/stm32f411_blackpill/linker.ld</code>:</p>
+<div class="code-wrap"><span class="code-lang">ld</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-ld">MEMORY {
+    FLASH (rx)  : ORIGIN = 0x08000000, LENGTH = 512K
+    RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 128K
+}
+_estack = ORIGIN(RAM) + LENGTH(RAM); /* 0x20020000 — MSP stack for boot &amp; ISRs */</code></pre></div>
+<p>When FreeRTOS is linked, its RAM sits cleanly inside <code>.bss</code>:</p>
+<ul>
+<li><strong><code>.data</code> + <code>.bss</code></strong>: Your static globals plus FreeRTOS&#39;s static heap pool <code>ucHeap[configTOTAL_HEAP_SIZE]</code> (sized by <code>&quot;rtos&quot;: { &quot;heap_bytes&quot;: ... }</code> in <code>board.map.json</code>, e.g., <code>16384</code> bytes on STM32 or <code>65536</code> bytes in <code>boards/esp32/esp32c3_devkit/esp_idf.map.json</code>).</li>
+<li><strong>Inside <code>ucHeap</code></strong>: Each <code>krtos_task_create</code>, <code>xQueueCreate</code>, and <code>xSemaphoreCreateMutex</code> carves out TCBs, task stacks, and queue storage.</li>
+<li><strong>Top of SRAM (<code>_estack</code>)</strong>: Used by <code>Reset_Handler</code> before the scheduler starts, and afterward reserved exclusively for the <strong>MSP</strong> (all hardware ISRs).</li>
+</ul>
+<h3 id="heap-4-c-vs-static-allocation-xtaskcreatestatic"><code>heap_4.c</code> vs. Static Allocation (<code>xTaskCreateStatic</code>)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Allocation Strategy</th>
+<th>How It Works</th>
+<th>Pros &amp; Cons</th>
+</tr></thead><tbody>
+<tr>
+<td><strong><code>heap_4.c</code> (Default in FreeRTOS &amp; ESP-IDF)</strong></td>
+<td>Allocates from a fixed static array <code>ucHeap[configTOTAL_HEAP_SIZE]</code> and coalesces adjacent freed blocks to avoid fragmentation</td>
+<td>Used by <code>xTaskCreate</code> / <code>xQueueCreate</code> / <code>xSemaphoreCreateMutex</code> in <code>stacks/freertos/kirana_freertos_bridge.c</code>; simple when tasks/queues are created once at boot and never deleted</td>
+</tr>
+<tr>
+<td><strong>Static (<code>configSUPPORT_STATIC_ALLOCATION = 1</code>)</strong></td>
+<td>Caller passes compile-time <code>StaticTask_t</code> and <code>StackType_t[N]</code> arrays to <code>xTaskCreateStatic</code></td>
+<td>Linker verifies every byte fits in SRAM at compile time (<code>0</code> dynamic allocation); preferred for safety-critical automotive/medical/aerospace builds</td>
+</tr>
+</tbody></table></div>
+<h3 id="watch-the-bytes-vs-words-unit-trap">Watch the Bytes vs. Words Unit Trap!</h3>
+<p>FreeRTOS&#39;s native C API <code>xTaskCreate(..., usStackDepth, ...)</code> measures stack size in <strong><code>StackType_t</code> words</strong> (4 bytes each on 32-bit ARM Cortex-M and RISC-V 32), <strong>not bytes</strong>. Passing <code>256</code> to <code>xTaskCreate</code> allocates <strong>1,024 bytes</strong>.</p>
+<p><code>kirana_rtos.h</code> intentionally avoids this trap by taking <strong><code>stack_bytes</code></strong> directly. Look at <code>stacks/freertos/kirana_freertos_bridge.c</code>:</p>
+<div class="code-wrap"><span class="code-lang">c</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-c">int32_t krtos_task_create(uint32_t task_id, uint32_t stack_bytes, uint32_t priority) {
+    BaseType_t ok = xTaskCreate(
+        krtos_trampoline,
+        &quot;krn&quot;,
+        (uint16_t)(stack_bytes / sizeof(StackType_t)),
+        (void *)(uintptr_t)task_id,
+        (UBaseType_t)priority,
+        NULL
+    );
+    return (ok == pdPASS) ? 0 : -1;
+}</code></pre></div>
+<p>So <code>krtos_task_create(1, 1024, 2)</code> in KiranaLang safely requests <strong>1,024 bytes</strong> (256 four-byte words on 32-bit targets).</p>
+<h3 id="calculating-safe-stack-depth-catching-overflows">Calculating Safe Stack Depth &amp; Catching Overflows</h3>
+<p>Every task stack must hold:</p>
+<ol>
+<li><strong>Saved CPU context on switch</strong>: 64 bytes (<code>16</code> core registers on Cortex-M) — or up to <strong>200 bytes</strong> if hardware FPU context is stacked.</li>
+<li><strong>Deepest function call chain</strong>: Saved link registers (<code>LR</code>), spilled registers, and parameters at maximum call depth.</li>
+<li><strong>Local variables inside that task</strong>: Including any <code>array[T, N]</code> buffers declared inside functions called by that task.</li>
+<li><strong>Safety margin (25–30%)</strong>: Protects against compiler optimization changes and unexpected call paths.</li>
+</ol>
+<p><strong>Practical sizing guide for KiranaEmbedded tasks:</strong></p>
+<ul>
+<li><strong>512–1024 B</strong>: Simple GPIO, I2C/SPI polling, and queue consumer tasks (like <code>examples/03_freertos_multitask/main.krn</code> at <code>1024</code> bytes).</li>
+<li><strong>2048–4096 B</strong>: Tasks calling complex C middleware (TinyUSB, FatFS, TLS, or ESP-IDF Wi-Fi/HTTP/BLE stacks).</li>
+<li><strong>Never put large local arrays inside small-stack tasks</strong>: A local <code>buf: array[u8, 1024]</code> inside a <code>1024</code>-byte task overflows the stack on function entry. Either increase <code>stack_bytes</code> (e.g., <code>2048</code>) or move large buffers to module-level static storage protected by a mutex.</li>
+</ul>
+<p><strong>Always enable runtime overflow detection in <code>FreeRTOSConfig.h</code> during development:</strong></p>
+<div class="code-wrap"><span class="code-lang">c</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-c">#define configCHECK_FOR_STACK_OVERFLOW   2   /* Paint stack with 0xA5 and verify final 16 bytes on every switch */
+#define INCLUDE_uxTaskGetStackHighWaterMark 1 /* Query minimum free stack words ever reached */</code></pre></div>
+<p>With <code>configCHECK_FOR_STACK_OVERFLOW = 2</code>, FreeRTOS fills every new task stack with <code>0xA5A5A5A5</code> and verifies on every context switch that the bottom 16 bytes are untouched. If any byte was overwritten, it immediately invokes <code>vApplicationStackOverflowHook(xTask, pcTaskName)</code> so you can halt or log the exact offending task. During bench testing, call <code>uxTaskGetStackHighWaterMark(NULL)</code> to measure the tightest free stack headroom your task ever hit.</p>
+<hr/>
+<h2 id="6-how-kiranaembedded-bridges-to-freertos">6. How KiranaEmbedded Bridges to FreeRTOS</h2>
+<p><code>kirana-embedded</code> keeps your <code>.krn</code> application source completely portable across bare-metal standalone builds, custom STM32/RP2040/nRF52 FreeRTOS builds, and ESP-IDF Wi-Fi/BLE builds through one flat C-ABI contract: <code>hal/include/kirana_rtos.h</code>.</p>
+<h3 id="end-to-end-bridge-architecture">End-to-End Bridge Architecture</h3>
+<div class="mermaid-card"><div class="mermaid">flowchart TD
+    Krn[&quot;Firmware Source (examples/03_freertos_multitask/main.krn)&quot;] --&gt; Build[&quot;kirana build --embedded (or --static-lib)&quot;]
+    Map[&quot;board.map.json (extern_symbols: krtos_*)&quot;] --&gt; Build
+    Build --&gt; Contract[&quot;C-HAL Contract (hal/include/kirana_rtos.h)&quot;]
+    Contract --&gt;|&quot;Standalone build&quot;| Stub[&quot;Bare-Metal Shim (hal/common/rtos_stub.c)&quot;]
+    Contract --&gt;|&quot;Production (-DKIRANA_USE_FREERTOS)&quot;| Bridge[&quot;FreeRTOS Bridge (stacks/freertos/kirana_freertos_bridge.c)&quot;]
+    Contract --&gt;|&quot;ESP32 Wi-Fi/BLE (--static-lib)&quot;| Esp[&quot;ESP-IDF Bridge (stacks/esp_idf/kirana_espidf_bridge.c)&quot;]
+    Bridge --&gt; Kernel[&quot;FreeRTOS Kernel (xTaskCreate, vTaskDelay, taskYIELD, xQueue*, xSemaphore*)&quot;]
+    Esp --&gt; Kernel
+    Kernel --&gt; HW[&quot;CPU Hardware (SysTick 1 kHz, PendSV, SVCall, SRAM Task Stacks)&quot;]</div></div>
+<h3 id="real-c-hal-symbols-in-hal-include-kirana-rtos-h">Real C-HAL Symbols in <code>hal/include/kirana_rtos.h</code></h3>
+<p>Every RTOS function callable from KiranaLang maps 1-to-1 to a C symbol in <code>hal/include/kirana_rtos.h</code> and <code>stacks/freertos/kirana_freertos_bridge.c</code>:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>KiranaLang Extern Symbol</th>
+<th>C Signature (<code>kirana_rtos.h</code>)</th>
+<th>FreeRTOS Implementation (<code>kirana_freertos_bridge.c</code>)</th>
+</tr></thead><tbody>
+<tr>
+<td><code>krtos_task_create(id, stack_bytes, prio)</code></td>
+<td><code>int32_t krtos_task_create(uint32_t, uint32_t, uint32_t)</code></td>
+<td><code>xTaskCreate(krtos_trampoline, &quot;krn&quot;, stack_bytes / sizeof(StackType_t), ...)</code></td>
+</tr>
+<tr>
+<td><code>krtos_delay_ms(ms)</code></td>
+<td><code>void krtos_delay_ms(uint32_t)</code></td>
+<td><code>vTaskDelay(pdMS_TO_TICKS(ms))</code></td>
+</tr>
+<tr>
+<td><code>krtos_yield()</code></td>
+<td><code>void krtos_yield(void)</code></td>
+<td><code>taskYIELD()</code></td>
+</tr>
+<tr>
+<td><code>krtos_tick_ms()</code></td>
+<td><code>uint32_t krtos_tick_ms(void)</code></td>
+<td><code>xTaskGetTickCount() * portTICK_PERIOD_MS</code></td>
+</tr>
+<tr>
+<td><code>krtos_start_scheduler()</code></td>
+<td><code>void krtos_start_scheduler(void)</code></td>
+<td><code>vTaskStartScheduler()</code></td>
+</tr>
+<tr>
+<td><code>krtos_queue_send(qid, val, timeout_ms)</code></td>
+<td><code>int32_t krtos_queue_send(uint32_t, uint32_t, uint32_t)</code></td>
+<td><code>xQueueSend(g_queues[qid &amp; 3u], &amp;val, pdMS_TO_TICKS(timeout_ms))</code></td>
+</tr>
+<tr>
+<td><code>krtos_queue_recv(qid, timeout_ms)</code></td>
+<td><code>int32_t krtos_queue_recv(uint32_t, uint32_t)</code></td>
+<td><code>xQueueReceive(g_queues[qid &amp; 3u], &amp;out, pdMS_TO_TICKS(timeout_ms))</code></td>
+</tr>
+<tr>
+<td><code>krtos_mutex_lock(mid)</code></td>
+<td><code>void krtos_mutex_lock(uint32_t)</code></td>
+<td><code>xSemaphoreTake(g_mutexes[mid &amp; 3u], portMAX_DELAY)</code></td>
+</tr>
+<tr>
+<td><code>krtos_mutex_unlock(mid)</code></td>
+<td><code>void krtos_mutex_unlock(uint32_t)</code></td>
+<td><code>xSemaphoreGive(g_mutexes[mid &amp; 3u])</code></td>
+</tr>
+</tbody></table></div>
+<p>Starter <code>board.map.json</code> files (such as <code>boards/stm32/stm32f411_blackpill/board.map.json</code> and <code>boards/stm32/stm32h743_nucleo/board.map.json</code>) pre-declare the six core symbols used by Example 03 (<code>krtos_task_create</code>, <code>krtos_delay_ms</code>, <code>krtos_tick_ms</code>, <code>krtos_queue_send</code>, <code>krtos_queue_recv</code>, <code>krtos_start_scheduler</code>). When your firmware also uses mutexes or explicit yielding, add the remaining three entries to <code>extern_symbols</code> in your <code>board.map.json</code>:</p>
+<div class="code-wrap"><span class="code-lang">json</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-json">&quot;extern_symbols&quot;: [
+  { &quot;name&quot;: &quot;krtos_yield&quot;, &quot;params&quot;: [], &quot;ret&quot;: &quot;void&quot; },
+  { &quot;name&quot;: &quot;krtos_mutex_lock&quot;, &quot;params&quot;: [&quot;u32&quot;], &quot;ret&quot;: &quot;void&quot; },
+  { &quot;name&quot;: &quot;krtos_mutex_unlock&quot;, &quot;params&quot;: [&quot;u32&quot;], &quot;ret&quot;: &quot;void&quot; }
+]</code></pre></div>
+<p>Because <code>kirana build --embedded</code> compiles C bridges with <code>-ffunction-sections -fdata-sections</code> and links with <code>--gc-sections</code>, any <code>krtos_*</code> helper you never call costs <strong>0 bytes</strong> in Flash.</p>
+<h3 id="line-by-line-walkthrough-of-examples-03-freertos-multitask-main-krn">Line-by-Line Walkthrough of <code>examples/03_freertos_multitask/main.krn</code></h3>
+<p>Here is the real multi-task producer-consumer firmware from <code>examples/03_freertos_multitask/main.krn</code>:</p>
+<div class="code-wrap"><span class="code-lang">kirana</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-kirana"># kirana: language=en
+
+def kirana_rtos_worker(task_id: u32) -&gt; void:
+    led = Pin(&quot;LED&quot;)
+    uart = Uart(&quot;CONSOLE&quot;)
+    i2c = I2c(&quot;SENSOR_BUS&quot;)
+    if task_id == 1:
+        # Producer task: reads I2C sensor and pushes readings onto queue 0
+        while true:
+            sample: u8 = i2c.read_reg(72, 0)
+            _ = krtos_queue_send(0, u32(sample), 50)
+            krtos_delay_ms(100)
+    else:
+        # Consumer task: pops readings from queue 0, blinks LED, logs over UART
+        while true:
+            val: i32 = krtos_queue_recv(0, 250)
+            if val &gt;= 0:
+                led.toggle()
+                uart.write_byte(u8(val &amp; 255))
+
+led = Pin(&quot;LED&quot;)
+uart = Uart(&quot;CONSOLE&quot;)
+led.output()
+uart.write_str(&quot;Kirana RTOS Boot\r\n&quot;)
+
+_ = krtos_task_create(1, 1024, 2)
+_ = krtos_task_create(2, 1024, 1)
+krtos_start_scheduler()
+
+# Fallback loop when linked against bare-metal rtos_stub.c
+while true:
+    led.toggle()
+    krtos_delay_ms(500)</code></pre></div>
+<p>Walking through what happens on real silicon when linked with <code>stacks/freertos/kirana_freertos_bridge.c</code> and <code>-DKIRANA_USE_FREERTOS</code>:</p>
+<ol>
+<li><strong>Boot (<code>Reset_Handler</code> -&gt; <code>kirana_embedded_main</code>)</strong>: <code>arch/cortex_m/startup_cm.c</code> copies <code>.data</code>, zeroes <code>.bss</code>, and calls <code>kirana_embedded_main()</code> (the top-level statements in <code>main.krn</code>).</li>
+<li><strong>Hardware Init</strong>: <code>led.output()</code> configures the LED pin direction and <code>uart.write_str(&quot;Kirana RTOS Boot\r\n&quot;)</code> prints the boot banner while running safely on the startup stack before multitasking begins.</li>
+<li><strong>Task Creation</strong>:</li>
+</ol>
+<ul>
+<li><code>krtos_task_create(1, 1024, 2)</code> creates the <strong>Producer</strong> task (<code>256</code> words of stack, priority <code>2</code>). FreeRTOS wraps <code>krtos_trampoline</code> with argument <code>param = (void *)1</code>.</li>
+<li><code>krtos_task_create(2, 1024, 1)</code> creates the <strong>Consumer</strong> task (<code>256</code> words of stack, priority <code>1</code>).</li>
+</ul>
+<ol>
+<li><strong>Scheduler Hand-Off (<code>krtos_start_scheduler()</code>)</strong>: Calls <code>vTaskStartScheduler()</code>, which creates the Idle Task (priority <code>0</code>), configures <code>SysTick</code> to <code>1000 Hz</code>, triggers <code>SVCall</code>, and jumps straight into the highest-priority Ready task—<strong>Task 1 (Producer)</strong>. Under FreeRTOS, <code>krtos_start_scheduler()</code> never returns.</li>
+<li><strong>Producer Loop (<code>task_id == 1</code>, Priority 2)</strong>:</li>
+</ol>
+<ul>
+<li>Reads register <code>0</code> from 7-bit I2C address <code>72</code> (<code>0x48</code>, typical for a TMP102 or LM75 temperature sensor) via <code>i2c.read_reg(72, 0)</code>.</li>
+<li>Pushes <code>u32(sample)</code> onto queue <code>0</code> with a 50 ms timeout (<code>krtos_queue_send(0, u32(sample), 50)</code>). On first call, the bridge lazily allocates a 16-entry <code>uint32_t</code> queue in <code>g_queues[0]</code>.</li>
+<li>Calls <code>krtos_delay_ms(100)</code>, moving Task 1 from <strong>Running -&gt; Blocked</strong> for 100 ticks.</li>
+</ul>
+<ol>
+<li><strong>Consumer Loop (<code>task_id == 2</code>, Priority 1)</strong>:</li>
+</ol>
+<ul>
+<li>The instant Task 1 blocks, FreeRTOS switches to Task 2.</li>
+<li><code>krtos_queue_recv(0, 250)</code> immediately pops the sample just sent by Task 1 (or blocks up to 250 ms if the queue is empty).</li>
+<li>Because <code>val &gt;= 0</code> confirms a valid dequeue (not a <code>-1</code> timeout), Task 2 toggles the LED and writes the low byte (<code>u8(val &amp; 255)</code>) to <code>Uart(&quot;CONSOLE&quot;)</code>.</li>
+<li>On the next iteration, queue <code>0</code> is empty, so Task 2 blocks inside <code>krtos_queue_recv(0, 250)</code> and the CPU enters the <strong>Idle Task</strong> until Task 1&#39;s 100 ms delay expires.</li>
+</ul>
+<ol>
+<li><strong>Bare-Metal Fallback</strong>: If you build without FreeRTOS (linking the starter <code>hal/common/rtos_stub.c</code>), <code>krtos_start_scheduler()</code> is a no-op and execution falls through to the bottom <code>while true:</code> loop so you can still verify board wiring and blinking immediately (412 B <code>.bin</code> on <code>stm32f411_blackpill</code>).</li>
+</ol>
+<h3 id="protecting-a-shared-bus-with-a-mutex-in-kiranalang">Protecting a Shared Bus with a Mutex in KiranaLang</h3>
+<p>If two tasks both need to write status lines to <code>Uart(&quot;CONSOLE&quot;)</code> or talk to two different devices on <code>I2c(&quot;SENSOR_BUS&quot;)</code>, wrap each transaction with <code>krtos_mutex_lock(0)</code> and <code>krtos_mutex_unlock(0)</code>:</p>
+<div class="code-wrap"><span class="code-lang">kirana</span><button class="copy-btn" onclick="copyCode(this)">Copy</button><pre><code class="language-kirana"># Always lock before touching a shared bus and unlock on every exit path
+def read_shared_sensor(addr: u8, reg: u8) -&gt; u8:
+    i2c = I2c(&quot;SENSOR_BUS&quot;)
+    krtos_mutex_lock(0)
+    val: u8 = i2c.read_reg(addr, reg)
+    krtos_mutex_unlock(0)
+    return val</code></pre></div>
+<h3 id="common-rtos-pitfalls-and-how-to-avoid-them">Common RTOS Pitfalls (and How to Avoid Them)</h3>
+<ol>
+<li><strong>Busy-Waiting with <code>Delay.ms()</code> Instead of <code>krtos_delay_ms()</code></strong></li>
+</ol>
+<ul>
+<li>Starter <code>board.map.json</code> files configure <code>&quot;delay&quot;: { &quot;mode&quot;: &quot;busy_wait&quot; }</code>. Calling <code>Delay.ms(500)</code> inside a high-priority task burns 100% CPU in an empty loop—preventing lower-priority tasks from ever running!</li>
+<li><strong>Fix</strong>: Call <code>krtos_delay_ms(500)</code> inside tasks, and switch <code>&quot;delay&quot;</code> in your FreeRTOS <code>board.map.json</code> to <code>&quot;mode&quot;: &quot;c_hal&quot;, &quot;hal_delay_ms_fn&quot;: &quot;krtos_delay_ms&quot;</code> (just like <code>boards/esp32/esp32c3_devkit/esp_idf.map.json</code> maps <code>khal_delay_ms</code> to <code>vTaskDelay</code>).</li>
+</ul>
+<ol>
+<li><strong>Starving the Idle Task (Watchdog Resets)</strong></li>
+</ol>
+<ul>
+<li>A <code>while true:</code> loop in any task with priority <code>&gt;= 1</code> that never blocks (<code>krtos_delay_ms</code>, <code>krtos_queue_recv</code>, or <code>krtos_mutex_lock</code>) starves the priority-<code>0</code> Idle Task forever. Deleted tasks&#39; memory never gets freed, and platforms with an Idle Watchdog (such as ESP-IDF&#39;s Task Watchdog Timer on ESP32-C3/C6) will reboot the board.</li>
+<li><strong>Fix</strong>: Every task loop must block on a delay, queue, semaphore, or event—even a background poller should yield with <code>krtos_delay_ms(10)</code>.</li>
+</ul>
+<ol>
+<li><strong>AB-BA Deadlocks</strong></li>
+</ol>
+<ul>
+<li>Task 1 locks <code>mutex 0</code> and then tries to lock <code>mutex 1</code>. At the same time, Task 2 locks <code>mutex 1</code> and tries to lock <code>mutex 0</code>. Both tasks block forever with <code>portMAX_DELAY</code>.</li>
+<li><strong>Fix</strong>: Enforce a strict global lock order across the entire codebase (always acquire lower mutex IDs first: lock <code>0</code>, then lock <code>1</code>; unlock <code>1</code>, then unlock <code>0</code>)—or better yet, dedicate a single <strong>gatekeeper task</strong> to own each bus and feed it via a queue.</li>
+</ul>
+<ol>
+<li><strong>First-Use Race on Lazy-Initialized Queues/Mutexes</strong></li>
+</ol>
+<ul>
+<li>Look closely at <code>stacks/freertos/kirana_freertos_bridge.c</code>: <code>g_queues[idx]</code> and <code>g_mutexes[idx]</code> are created on first access (<code>if (!g_queues[idx]) g_queues[idx] = xQueueCreate(...)</code>). If two equal-priority tasks call <code>krtos_queue_send(0, ...)</code> and <code>krtos_queue_recv(0, ...)</code> at the exact same millisecond before <code>g_queues[0]</code> exists, both could allocate a handle.</li>
+<li><strong>Fix</strong>: Either give the producer higher priority so it initializes the queue first (as in <code>examples/03_freertos_multitask/main.krn</code>), or warm up each mutex/queue ID once during single-threaded startup before calling <code>krtos_start_scheduler()</code>.</li>
+</ul>
+<ol>
+<li><strong>Forgetting the <code>0..0x7FFFFFFF</code> Payload Range on <code>krtos_queue_recv</code></strong></li>
+</ol>
+<ul>
+<li>Because <code>krtos_queue_recv</code> returns <code>i32</code> with <code>-1</code> meaning timeout, sending <code>0xFFFFFFFF</code> looks indistinguishable from a timeout. Keep queued values within 31 bits (<code>0..0x7FFFFFFF</code>), or pack sensor bytes/16-bit ADC values into the lower bits.</li>
+</ul>
+<hr/>
+<h2 id="related-pages">Related Pages</h2>
+<ul>
+<li><a href="../../guides/tutorials-04-freertos-and-wifi-ble/">Tutorial 4: FreeRTOS and Wi-Fi/BLE</a></li>
+<li><a href="../../guides/how-to-integrate-freertos-tinyusb-espidf/">How to Integrate FreeRTOS, TinyUSB, and ESP-IDF</a></li>
+<li><a href="../../guides/reference-hal-c-api/">HAL C API Reference</a></li>
+<li><a href="../../guides/topics-zero-gc-embedded-architecture/">Zero-GC Embedded Architecture</a></li>
+<li><a href="../../guides/topics-peripherals-and-buses-deep-dive/">Peripherals and Buses Deep Dive</a></li>
+<li><a href="../../guides/reference-board-map-schema/">Board Map and Catalog Schema Reference</a></li>
+</ul><div class="ko-mob"><a class="ko-mob-brand" href="https://rvanveshana.com" target="_blank" rel="noopener"><img class="ko-mob-logo" src="https://rvanveshana.com/assets/logos/logo1.svg" alt="RV Anveshana" loading="lazy"><div><small>SPONSORED BY</small><strong>RV Anveshana</strong></div></a><a class="ko-mob-btn" href="https://razorpay.me/@ravikiranabyadarahalli" target="_blank" rel="noopener">&hearts; Sponsor</a></div><div class="pager"><a class="pager-card" href="../../guides/topics-peripherals-and-buses-deep-dive/"><small>&larr; Previous</small><strong>Peripherals and Buses Deep Dive</strong></a><a class="pager-card right" href="../../guides/topics-zero-gc-embedded-architecture/"><small>Next &rarr;</small><strong>Zero-GC Embedded Architecture</strong></a></div><footer>Built with <a href="https://rvanveshana.github.io/kiranadoc/" target="_blank" rel="noopener">KiranaDoc</a> &middot; Author: <strong>Ravikirana Byadarahalli</strong> &middot; Sponsored by <a href="https://rvanveshana.com" target="_blank" rel="noopener"><strong>RV Anveshana</strong></a> &middot; <a href="https://github.com/rvanveshana/kirana-embedded/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">Contribute (Code, Fixes &amp; Docs)</a> &middot; <a href="https://razorpay.me/@ravikiranabyadarahalli" target="_blank" rel="noopener">&hearts; Sponsor</a> &middot; Version latest</footer></main><nav class="toc" aria-label="On this page">
+<div class="toc-scroll">
+<h3>On This Page</h3>
+<a class="toc-h2" href="#1-why-an-rtos-exists-bare-metal-superloop-vs-rtos">1. Why an RTOS Exists (Bare-Metal Superloop vs. RTOS)</a>
+<a class="toc-h3" href="#the-classic-superloop-problem">The Classic Superloop Problem</a>
+<a class="toc-h3" href="#bare-metal-superloop-vs-interrupt-driven-vs-preemptive-rtos">Bare-Metal Superloop vs. Interrupt-Driven vs. Preemptive RTOS</a>
+<a class="toc-h2" href="#2-tasks-priorities-task-control-blocks-tcbs">2. Tasks, Priorities &amp; Task Control Blocks (TCBs)</a>
+<a class="toc-h3" href="#what-a-task-actually-is-in-memory">What a Task Actually Is in Memory</a>
+<a class="toc-h3" href="#task-lifecycle-states">Task Lifecycle States</a>
+<a class="toc-h2" href="#3-how-context-switching-works-inside-freertos">3. How Context Switching Works Inside FreeRTOS</a>
+<a class="toc-h3" href="#step-by-step-context-switch-sequence">Step-by-Step Context Switch Sequence</a>
+<a class="toc-h3" href="#three-ways-a-switch-happens">Three Ways a Switch Happens</a>
+<a class="toc-h2" href="#4-synchronization-inter-task-communication">4. Synchronization &amp; Inter-Task Communication</a>
+<a class="toc-h3" href="#1-queues-thread-safe-fifo-message-passing">1. Queues (Thread-Safe FIFO Message Passing)</a>
+<a class="toc-h3" href="#2-mutexes-priority-inheritance-protecting-shared-buses">2. Mutexes &amp; Priority Inheritance (Protecting Shared Buses)</a>
+<a class="toc-h3" href="#3-binary-counting-semaphores-isr-to-task-signaling">3. Binary &amp; Counting Semaphores (ISR-to-Task Signaling)</a>
+<a class="toc-h3" href="#4-critical-sections-the-golden-rules-of-isrs">4. Critical Sections &amp; The Golden Rules of ISRs</a>
+<a class="toc-h2" href="#5-memory-stack-sizing-preventing-stack-overflow">5. Memory &amp; Stack Sizing (Preventing Stack Overflow)</a>
+<a class="toc-h3" href="#where-task-stacks-live-in-sram">Where Task Stacks Live in SRAM</a>
+<a class="toc-h3" href="#heap-4-c-vs-static-allocation-xtaskcreatestatic">heap_4.c vs. Static Allocation (xTaskCreateStatic)</a>
+<a class="toc-h3" href="#watch-the-bytes-vs-words-unit-trap">Watch the Bytes vs. Words Unit Trap!</a>
+<a class="toc-h3" href="#calculating-safe-stack-depth-catching-overflows">Calculating Safe Stack Depth &amp; Catching Overflows</a>
+<a class="toc-h2" href="#6-how-kiranaembedded-bridges-to-freertos">6. How KiranaEmbedded Bridges to FreeRTOS</a>
+<a class="toc-h3" href="#end-to-end-bridge-architecture">End-to-End Bridge Architecture</a>
+<a class="toc-h3" href="#real-c-hal-symbols-in-hal-include-kirana-rtos-h">Real C-HAL Symbols in hal/include/kirana_rtos.h</a>
+<a class="toc-h3" href="#line-by-line-walkthrough-of-examples-03-freertos-multitask-main-krn">Line-by-Line Walkthrough of examples/03_freertos_multitask/main.krn</a>
+<a class="toc-h3" href="#protecting-a-shared-bus-with-a-mutex-in-kiranalang">Protecting a Shared Bus with a Mutex in KiranaLang</a>
+<a class="toc-h3" href="#common-rtos-pitfalls-and-how-to-avoid-them">Common RTOS Pitfalls (and How to Avoid Them)</a>
+<a class="toc-h2" href="#related-pages">Related Pages</a>
+</div>
+<div class="ko-rail" data-kp-rot="6000">
+<div class="ko-rail-lbl">SPONSORED BY</div>
+<a class="ko-rail-tile active" href="https://rvanveshana.com" target="_blank" rel="noopener" data-kp-slide="0" data-kp-weight="3"><div class="ko-rail-orb"><img class="ko-rail-logo" src="https://rvanveshana.com/assets/logos/logo1.svg" alt="RV Anveshana" loading="lazy"></div><strong>RV Anveshana</strong><span class="ko-rail-tier">PLATINUM</span></a>
+<a class="ko-rail-join" href="https://razorpay.me/@ravikiranabyadarahalli" target="_blank" rel="noopener">&hearts; Become a Sponsor</a>
+</div>
+</nav></div><script>const DP="../../";const CUR_VER="latest";function safeHref(u){const s=String(u||'').trim();const p=s.replace(/[\u0000-\u0020\u007f]+/g,'').toLowerCase();if(p.startsWith('javascript:')||p.startsWith('vbscript:')||p.startsWith('data:'))return '#';return s;}function safeVer(v){const s=String(v||'').trim();return /^[A-Za-z0-9._-]+$/.test(s)?s:'';}let IDX=[];fetch(DP+'search_index.json').then(r=>r.json()).then(d=>{if(Array.isArray(d))IDX=d;}).catch(()=>{});fetch(DP+'../versions.json').then(r=>r.json()).then(d=>{if(!d||!Array.isArray(d.versions))return;const s=document.querySelector('select.ver');if(!s)return;s.textContent='';d.versions.forEach(raw=>{const v=safeVer(raw);if(!v)return;const opt=document.createElement('option');opt.value=DP+'../'+encodeURIComponent(v)+'/';opt.textContent=v;if(v===CUR_VER)opt.selected=true;s.appendChild(opt);});}).catch(()=>{});function openSearch(){const m=document.getElementById('search-modal');if(!m)return;m.classList.add('open');const inp=document.getElementById('qm');if(inp){inp.focus();inp.select();}}function closeSearch(){const m=document.getElementById('search-modal');if(m)m.classList.remove('open');}function setSearchMsg(box,msg){box.textContent='';const d=document.createElement('div');d.className='s-empty';d.textContent=msg;box.appendChild(d);}function runSearch(v){const box=document.getElementById('search-hits');if(!box)return;const q=String(v||'').trim().toLowerCase();if(!q){setSearchMsg(box,'Type to search guides, classes, methods, and functions...');return;}const hits=IDX.filter(x=>(String(x.title||'')+' '+String(x.kind||'')+' '+String(x.summary||'')).toLowerCase().includes(q)).slice(0,15);if(!hits.length){setSearchMsg(box,'No matching results.');return;}box.textContent='';hits.forEach(h=>{const a=document.createElement('a');a.href=safeHref(DP+String(h.url||''));a.addEventListener('click',closeSearch);const st=document.createElement('strong');st.textContent=String(h.title||'');const sp=document.createElement('span');sp.className='s-kind';sp.textContent=String(h.kind||'');const sm=document.createElement('small');sm.textContent=String(h.summary||'');a.appendChild(st);a.appendChild(sp);a.appendChild(sm);box.appendChild(a);});}document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch();}else if(e.key==='Escape'){closeSearch();}});function copyCode(b){const t=b.nextElementSibling.innerText;navigator.clipboard&&navigator.clipboard.writeText(t);b.innerText='Copied';setTimeout(()=>b.innerText='Copy',1200);}function syncThemeIcons(){const l=document.body.classList.contains('light');const sun=document.getElementById('ico-sun');const moon=document.getElementById('ico-moon');if(sun&&moon){sun.style.display=l?'none':'block';moon.style.display=l?'block':'none';}}function toggleTheme(){document.body.classList.toggle('light');localStorage.setItem('kd_thm',document.body.classList.contains('light')?'light':'dark');syncThemeIcons();}function toggleMenu(){const s=document.querySelector('aside.sidebar');const ov=document.getElementById('nav-overlay');if(s)s.classList.toggle('open');if(ov)ov.classList.toggle('open');}if(localStorage.getItem('kd_thm')==='light')document.body.classList.add('light');syncThemeIcons();(function(){const KW=/\b(def|class|kriya|roopa|from|import|as|return|if|elif|else|for|in|while|try|except|finally|with|async|await|match|case|raise|pass|break|continue|and|or|not|true|false|none|const|var|fn|pub|struct|enum|export|let|function|SELECT|FROM|WHERE|CREATE|TABLE|INSERT|INTO|VALUES|ORDER|BY|LIMIT|INDEX|ON)\b/g;const TY=/\b(int|float|str|bool|list|dict|set|tuple|void|any|f32|f64|u8|u32|i32|i64|Signal|App|Element|Model|QuerySet|OnnxSession|ModelHub|VectorIndex|PhashIndex|ImageContext|TestSuite)\b/g;function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}function hiLine(line,lang){let out='',i=0,n=line.length;while(i<n){const c=line[i];if((lang!=='css'&&lang!=='json'&&c==='#')||((lang==='zig'||lang==='js'||lang==='ts'||lang==='c'||lang==='css')&&c==='/'&&line[i+1]==='/'&&(i===0||line[i-1]!==':'))){out+='<span class="tok-com">'+escHtml(line.slice(i))+'</span>';break;}if(c==='"'||c==="'"){let j=i+1;while(j<n&&(line[j]!==c||line[j-1]==='\\'))j++;j=Math.min(n,j+1);out+='<span class="tok-str">'+escHtml(line.slice(i,j))+'</span>';i=j;continue;}if(c==='@'&&/[A-Za-z_]/.test(line[i+1]||'')){let j=i+1;while(j<n&&/[A-Za-z0-9_.]/.test(line[j]))j++;out+='<span class="tok-dec">'+escHtml(line.slice(i,j))+'</span>';i=j;continue;}if(/[0-9]/.test(c)&&(i===0||!/[A-Za-z0-9_]/.test(line[i-1]))){let j=i+1;while(j<n&&/[0-9a-fA-Fx._]/.test(line[j]))j++;out+='<span class="tok-num">'+escHtml(line.slice(i,j))+'</span>';i=j;continue;}if(/[A-Za-z_]/.test(c)){let j=i+1;while(j<n&&/[A-Za-z0-9_]/.test(line[j]))j++;const w=line.slice(i,j);if(KW.test(w)){KW.lastIndex=0;out+='<span class="tok-kw">'+escHtml(w)+'</span>';}else if(TY.test(w)){TY.lastIndex=0;out+='<span class="tok-ty">'+escHtml(w)+'</span>';}else if(line[j]==='('){out+='<span class="tok-fn">'+escHtml(w)+'</span>';}else{out+=escHtml(w);}i=j;continue;}out+=escHtml(c);i++;}return out;}document.querySelectorAll('pre code').forEach(el=>{const m=(el.className||'').match(/language-([a-z0-9_-]+)/i);const lang=m?m[1].toLowerCase():'kirana';if(lang==='text'||lang==='plain')return;const raw=el.textContent||'';el.innerHTML=raw.split('\n').map(l=>hiLine(l,lang)).join('\n');});const tocLinks=Array.from(document.querySelectorAll('nav.toc a[href^="#"]'));if(tocLinks.length){const targets=tocLinks.map(a=>document.getElementById(a.getAttribute('href').slice(1))).filter(Boolean);const setActive=id=>tocLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));const onScroll=()=>{let cur=targets[0]?targets[0].id:'';for(const el of targets){if(el.getBoundingClientRect().top<=100)cur=el.id;}if(cur)setActive(cur);};window.addEventListener('scroll',onScroll,{passive:true});onScroll();}document.querySelectorAll('.ko-hero-tile,.ko-open-tile').forEach(c=>{c.addEventListener('mousemove',e=>{const r=c.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;c.style.setProperty('--mx',x+'px');c.style.setProperty('--my',y+'px');if(c.classList.contains('ko-hero-tile')){const rx=((y/r.height)-.5)*-7,ry=((x/r.width)-.5)*7;c.style.transform='perspective(600px) rotateX('+rx.toFixed(1)+'deg) rotateY('+ry.toFixed(1)+'deg) translateY(-2px)';}});c.addEventListener('mouseleave',()=>{c.style.transform='';});});document.querySelectorAll('.ko-rail').forEach(b=>{const slides=Array.from(b.querySelectorAll('.ko-rail-tile'));const dots=Array.from(b.querySelectorAll('.ko-rail-dot'));if(slides.length<2)return;const order=[];slides.forEach((s,i)=>{const w=Math.max(1,parseInt(s.getAttribute('data-kp-weight')||'1',10));for(let k=0;k<w;k++)order.push(i);});for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=order[i];order[i]=order[j];order[j]=t;}let pos=0,paused=false;const showIdx=idx=>{slides.forEach((s,i)=>s.classList.toggle('active',i===idx));dots.forEach((d,i)=>d.classList.toggle('active',i===idx));};showIdx(order[0]);dots.forEach(d=>d.addEventListener('click',()=>{const target=parseInt(d.getAttribute('data-kp-go')||'0',10);const p=order.indexOf(target);if(p>=0)pos=p;showIdx(target);}));b.addEventListener('mouseenter',()=>{paused=true;});b.addEventListener('mouseleave',()=>{paused=false;});setInterval(()=>{if(paused)return;const prev=order[pos];let tries=0;do{pos=(pos+1)%order.length;tries++;}while(order[pos]===prev&&tries<order.length);showIdx(order[pos]);},parseInt(b.getAttribute('data-kp-rot')||'6000',10));});document.querySelectorAll('[data-kp-shuffle="tier"]').forEach(g=>{const kids=Array.from(g.children);const fixed=kids.filter(el=>el.getAttribute('data-kp-pin')==='end');const pool=kids.filter(el=>el.getAttribute('data-kp-pin')!=='end');if(pool.length<2)return;for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=pool[i];pool[i]=pool[j];pool[j]=t;}pool.concat(fixed).forEach(el=>g.appendChild(el));});(function(){const sb=document.querySelector('aside.sidebar');if(!sb)return;const K='kd_sidebar_scroll';const saved=sessionStorage.getItem(K);if(saved!==null){sb.scrollTop=parseInt(saved,10)||0;}const act=sb.querySelector('a.active');if(act){const sr=sb.getBoundingClientRect();const ar=act.getBoundingClientRect();if(ar.top<sr.top||ar.bottom>sr.bottom){act.scrollIntoView({block:'center',behavior:'instant'});}}const save=()=>sessionStorage.setItem(K,String(sb.scrollTop));sb.addEventListener('scroll',save,{passive:true});sb.querySelectorAll('a').forEach(a=>a.addEventListener('click',save));})();})();</script><script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs';const isLight=document.body.classList.contains('light');mermaid.initialize({startOnLoad:true,theme:isLight?'default':'dark',securityLevel:'strict',fontFamily:'system-ui,sans-serif'});</script></body></html>
