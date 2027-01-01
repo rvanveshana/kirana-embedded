@@ -81,5 +81,21 @@ You do not need to memorize register offsets when writing application logic. Eac
 ## Next Steps
 
 - Continue to [Tutorial 2: Blink and UART Console](../tutorials/02-blink-and-uart-console.md) to compile and flash `examples/01_blink_uart_cli/main.krn`.
-- Read [Zero-GC Embedded Architecture](../topics/zero-gc-embedded-architecture.md) to see how KiranaLang strips unused peripherals to 0 bytes.
+- Read [How the KiranaEmbedded Library Works](../topics/how-kirana-embedded-works.md) and [Zero-GC Embedded Architecture](../topics/zero-gc-embedded-architecture.md) to see how KiranaLang strips unused peripherals to 0 bytes.
 - Browse the [Supported Boards Catalog](../reference/boards-catalog.md) to pick your target board.
+
+## Next: Deep-Dive Interface Guides
+
+Once you understand the basics of Flash, SRAM, clocks, and 3.3 V pins, explore how microcontrollers talk to sensors, displays, storage, PCs, and wireless networks:
+
+- [Peripherals and Buses Deep Dive (Hardware Interfaces Hub)](../topics/peripherals-and-buses-deep-dive.md) — Side-by-side protocol comparison matrix and MMIO/C-HAL binding reference
+- [GPIO, Digital Signals & Electrical Basics](../topics/interface-gpio-and-interrupts.md) — 3.3 V CMOS thresholds, push-pull vs. open-drain, LED resistor math, pull-ups, and debounce
+- [UART, Serial Consoles & RS-485 / Modbus RTU](../topics/interface-uart-and-rs485.md) — TX/RX crossover wiring, 8N1 bit framing, baud rate math, and industrial RS-485 buses
+- [I2C Bus Explained (2-Wire Multi-Device Protocol)](../topics/interface-i2c.md) — Shared `SDA`/`SCL` lines, `4.7 kΩ` pull-ups, 7-bit addressing, and sensor drivers
+- [SPI Bus Explained (High-Speed 4-Wire Full-Duplex)](../topics/interface-spi.md) — Full-duplex shift registers, chip-select wiring, CPOL/CPHA modes 0–3, and W25Q NOR flash
+- [PWM, ADC Analog Inputs & Hardware Timers](../topics/interface-pwm-adc-and-timers.md) — LED dimming, motor/servo control, analog voltage sensing, and hardware timers
+- [USB Explained (TinyUSB, Virtual Serial CDC & HID)](../topics/interface-usb.md) — Differential `D+`/`D-` signaling, USB enumeration, virtual serial consoles, and HID
+- [Audio & Specialized Buses: I2S, CAN, SDIO & 1-Wire](../topics/interface-i2s-can-sdio-and-1wire.md) — Digital audio, vehicle/robotics CAN networks, microSD/QSPI storage, and DS18B20 probes
+- [Wireless Interfaces: Wi-Fi, BLE GATT & Radio Stacks](../topics/interface-wifi-ble-and-radio.md) — 2.4 GHz Wi-Fi IP networking, BLE GATT services, power budgets, and ESP-IDF integration
+
+Want to go deeper into silicon internals? See [ARM Cortex-M, RISC-V & Bare-Metal Boot Internals](../topics/arm-riscv-cpu-and-boot.md), [Clocks, MMIO, DMA & Low-Power Modes](../topics/clocks-mmio-dma-and-power.md), and [RTOS & FreeRTOS Internals](../topics/rtos-and-freertos-internals.md).

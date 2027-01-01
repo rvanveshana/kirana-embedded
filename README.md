@@ -67,10 +67,24 @@ Practical recipes for bringing up custom hardware, debugging, fieldbuses, and ve
 
 ### Topic guides
 
-Architectural explanations and hardware internals:
+Architectural explanations, silicon internals, and beginner-to-expert hardware interface deep dives:
 
-- [Zero-GC Embedded Architecture](docs/topics/zero-gc-embedded-architecture.md) — Six-layer SDK design, strict `--embedded` subset, 0-byte peripheral pruning, and memory layout
-- [Peripherals and Buses Deep Dive](docs/topics/peripherals-and-buses-deep-dive.md) — Volatile MMIO alignment, `Pin`/`Uart`/`I2c`/`Spi`/`Pwm`/`Adc`/`Delay`, pin-muxing, and RTOS/DMA concurrency
+| Category | Topic Guide | What You'll Learn |
+| :--- | :--- | :--- |
+| **SDK & Architecture** | [How the KiranaEmbedded Library Works](docs/topics/how-kirana-embedded-works.md) | End-to-end compilation pipeline, `board.map.json`, MMIO vs. C-HAL, and 0-byte dead-stripping |
+| **SDK & Architecture** | [Zero-GC Embedded Architecture](docs/topics/zero-gc-embedded-architecture.md) | Six-layer SDK design, strict `--embedded` subset, peripheral pruning, and Flash/SRAM layout |
+| **Silicon & RTOS** | [ARM Cortex-M, RISC-V & Bare-Metal Boot Internals](docs/topics/arm-riscv-cpu-and-boot.md) | Silicon die blocks, Cortex-M vs. RISC-V registers, vector tables, startup code, and linker scripts |
+| **Silicon & RTOS** | [Clocks, MMIO, DMA & Low-Power Modes](docs/topics/clocks-mmio-dma-and-power.md) | Unified 32-bit address space, PLL clock trees, DMA ring buffers, watchdogs, and Deep Sleep |
+| **Silicon & RTOS** | [RTOS & FreeRTOS Internals](docs/topics/rtos-and-freertos-internals.md) | Preemptive scheduling, context switching, queues, mutexes, stack sizing, and avoiding pitfalls |
+| **Interfaces Hub** | [Peripherals and Buses Deep Dive](docs/topics/peripherals-and-buses-deep-dive.md) | Hardware interfaces ecosystem map, protocol comparison matrix, MMIO alignment, and concurrency |
+| **Interface Guide** | [GPIO, Digital Signals & Electrical Basics](docs/topics/interface-gpio-and-interrupts.md) | 3.3 V CMOS logic, push-pull vs. open-drain, LED resistor math, pull-ups, and software debounce |
+| **Interface Guide** | [UART, Serial Consoles & RS-485 / Modbus RTU](docs/topics/interface-uart-and-rs485.md) | Asynchronous TX/RX crossover wiring, 8N1 bit framing, baud math, and differential RS-485 |
+| **Interface Guide** | [I2C Bus Explained](docs/topics/interface-i2c.md) | 2-wire `SDA`/`SCL`, `4.7 kΩ` pull-ups, 7-bit addressing, repeated starts, and sensor drivers |
+| **Interface Guide** | [SPI Bus Explained](docs/topics/interface-spi.md) | High-speed 4-wire full-duplex shift registers, chip-selects, CPOL/CPHA modes 0–3, and W25Q flash |
+| **Interface Guide** | [PWM, ADC Analog Inputs & Hardware Timers](docs/topics/interface-pwm-adc-and-timers.md) | LED dimming, motor/servo PWM, 10/12/16-bit ADC scaling, hardware timers, and delays |
+| **Interface Guide** | [USB Explained (TinyUSB, Virtual Serial CDC & HID)](docs/topics/interface-usb.md) | Differential `D+`/`D-` wiring, host enumeration, CDC serial/HID classes, and `kirana_usb.h` |
+| **Interface Guide** | [Audio & Specialized Buses: I2S, CAN, SDIO & 1-Wire](docs/topics/interface-i2s-can-sdio-and-1wire.md) | DMA audio (I2S), vehicle/robotics CAN, microSD/QSPI storage, DS18B20 1-Wire, and C-HAL bridges |
+| **Interface Guide** | [Wireless Interfaces: Wi-Fi, BLE GATT & Radio Stacks](docs/topics/interface-wifi-ble-and-radio.md) | 2.4 GHz IP networking, BLE GATT services/characteristics, RF power budgets, and `kirana_radio.h` |
 
 ### Reference
 

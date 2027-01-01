@@ -1,8 +1,8 @@
 # Peripherals and Buses Deep Dive
 
-Understand how KiranaLang compiles `Pin`, `Uart`, `I2c`, `Spi`, `Pwm`, `Adc`, and `Delay` to aligned volatile MMIO or C-HAL calls, plus pin-muxing and concurrency rules.
+Hardware Interfaces Hub and comparison matrix covering KiranaLang's `Pin`, `Uart`, `I2c`, `Spi`, `Pwm`, `Adc`, and `Delay` MMIO/C-HAL bindings, plus deep-dive links to every protocol family.
 
-KiranaLang `--embedded` exposes seven compile-time hardware abstractions. Every handle takes a compile-time string literal matching a logical name in `board.map.json`, so there is zero runtime lookup table or dynamic dispatch overhead.
+KiranaLang `--embedded` exposes seven compile-time hardware abstractions alongside zero-overhead C-HAL bridges (`extern_symbols`) for complex stacks like USB, Wi-Fi/BLE, I2S, CAN, and SDIO. Every built-in handle takes a compile-time string literal matching a logical name in `board.map.json`, so there is zero runtime lookup table or dynamic dispatch overhead.
 
 ```mermaid
 flowchart LR
@@ -10,6 +10,39 @@ flowchart LR
   Map -->|"mode: mmio"| MMIO["Inlined Volatile MMIO (32/16/8-bit aligned)"]
   Map -->|"mode: c_hal"| CHAL["Direct extern C call (kirana_hal.h)"]
 ```
+
+## Hardware Interfaces Hub & Ecosystem Map
+
+New to how `kirana-embedded` maps `.krn` code onto physical silicon? Start with [How the KiranaEmbedded Library Works](../topics/how-kirana-embedded-works.md), then pick any protocol below to explore electrical wiring, framing diagrams, and KiranaLang driver patterns.
+
+```mermaid
+flowchart TD
+  App["KiranaLang Firmware (main.krn)"] --> Builtin["Built-In Compile-Time Handles (board.map.json)"]
+  App --> Bridges["C-HAL Bridges (extern_symbols)"]
+
+  Builtin --> GPIO["GPIO & Interrupts (Pin)"]
+  Builtin --> UART["UART & RS-485 / Modbus (Uart)"]
+  Builtin --> I2C["I2C 2-Wire Bus (I2c)"]
+  Builtin --> SPI["SPI 4-Wire Full-Duplex (Spi)"]
+  Builtin --> Analog["PWM, ADC & Timers (Pwm / Adc / Delay)"]
+
+  Bridges --> USB["USB CDC & HID (TinyUSB / kirana_usb.h)"]
+  Bridges --> Spec["Audio & Fieldbuses (I2S / CAN / SDIO / 1-Wire)"]
+  Bridges --> Radio["Wireless Stacks (Wi-Fi / BLE / kirana_radio.h)"]
+```
+
+### Hardware Interface Comparison Matrix
+
+| Interface | Wires / Physical Layer | Typical Speed | Topology & Addressing | KiranaEmbedded Binding | Best Used For | Deep-Dive Guide |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| **GPIO** | 1 pin per signal (`3.3 V` push-pull or open-drain) | DC – tens of MHz | Point-to-point digital I/O | `Pin("NAME")` (`mmio` / `c_hal`) | LEDs, buttons, relays, chip-selects, reset/IRQ lines | [GPIO, Digital Signals & Electrical Basics](../topics/interface-gpio-and-interrupts.md) |
+| **UART / RS-485** | 2 wires (`TX`, `RX`) + `GND`; differential `A`/`B` for RS-485 | 9.6 kbps – 3 Mbps (115.2 kbps typical) | Point-to-point (UART) or 32+ node half-duplex bus (RS-485) | `Uart("NAME")` + `Pin` (`DE/RE`) | Debug consoles, GPS/cellular modems, Modbus RTU industrial links | [UART, Serial Consoles & RS-485 / Modbus RTU](../topics/interface-uart-and-rs485.md) |
+| **I2C** | 2 open-drain wires (`SDA`, `SCL`) + `4.7 kΩ` pull-ups | 100 kHz (Standard) / 400 kHz (Fast) | Multi-device shared bus (7-bit address, up to 112 nodes) | `I2c("NAME")` (`mmio` / `c_hal`) | Environmental sensors (BME280), IMUs (MPU6050), OLEDs (SSD1306), EEPROMs | [I2C Bus Explained](../topics/interface-i2c.md) |
+| **SPI** | 4 push-pull wires (`SCK`, `MOSI`, `MISO`, `CS`) | 4 MHz – 16+ MHz | Full-duplex bus (1 `CS` wire per peripheral) | `Spi("NAME")` + `Pin` (`CS`) | W25Q NOR Flash, color TFTs, SD cards (SPI mode), high-speed ADCs | [SPI Bus Explained](../topics/interface-spi.md) |
+| **PWM / ADC / Timers** | 1 output pin (PWM) or 1 analog input pin (ADC) | PWM: 50 Hz – 100 kHz; ADC: 10/12/16-bit | Dedicated hardware timer & ADC channels | `Pwm`, `Adc`, `Delay` (`mmio` / `c_hal`) | LED dimming, DC/BLDC motors, servos, battery/NTC/potentiometer sensing | [PWM, ADC Analog Inputs & Hardware Timers](../topics/interface-pwm-adc-and-timers.md) |
+| **USB (CDC / HID)** | 4 wires (`VBUS`, `GND`, differential `D+` / `D-`) | 12 Mbps (Full-Speed) | Host-controlled tree (up to 127 devices) | `kirana_usb.h` + TinyUSB (`extern_symbols`) | Driverless virtual serial consoles, keyboards/mice, DFU firmware updates | [USB Explained (TinyUSB, Virtual Serial CDC & HID)](../topics/interface-usb.md) |
+| **I2S / CAN / SDIO / 1-Wire** | 3–4 wires (I2S), diff `CANH`/`CANL`, 6-wire SDIO, 1-wire `DQ` | 16 kbps (1-Wire) to 50+ MB/s (SDIO/QSPI) | Domain-specific (DMA audio, multi-master CAN, parallel flash) | `extern_symbols` + vendor C-HAL | Digital audio DACs/mics, vehicles/robotics, microSD logging, DS18B20 probes | [Audio & Specialized Buses: I2S, CAN, SDIO & 1-Wire](../topics/interface-i2s-can-sdio-and-1wire.md) |
+| **Wi-Fi / BLE Radio** | 2.4 GHz RF antenna (PCB trace or u.FL) | 1–2 Mbps (BLE) / 72+ Mbps (Wi-Fi) | IP star/AP network (Wi-Fi) or GATT peripheral/central (BLE) | `kirana_radio.h` + ESP-IDF (`extern_symbols`) | Cloud HTTP/MQTT telemetry, smartphone provisioning, OTA updates | [Wireless Interfaces: Wi-Fi, BLE GATT & Radio Stacks](../topics/interface-wifi-ble-and-radio.md) |
 
 ## Volatile MMIO Access Width and Alignment
 
@@ -48,6 +81,8 @@ led.toggle()
 
 **Active-low polarity**: Inversion happens at compile time. Whether `LED` is active-low (`PC13` on STM32F411, `P0.13` on nRF52840, `GPIO8` on ESP32-C3) or active-high (`GP25` on RP2040, `PA17` on SAMD21, `PD4` on CH32V003), `led.high()` always turns the LED on.
 
+*Deep dive:* [GPIO, Digital Signals & Electrical Basics](../topics/interface-gpio-and-interrupts.md)
+
 ## 2. Asynchronous Serial (`Uart`)
 
 ```kirana
@@ -63,6 +98,8 @@ rx: u8 = uart.read_byte()
   - `write_str(s)` loops over the compile-time string bytes and calls `write_byte` for each octet.
 - **Blocking in `c_hal` mode**: Calls `hal_write_byte_fn(hal_id, b)` and `hal_read_byte_fn(hal_id)` (for example ESP-IDF's `uart_write_bytes` / `uart_read_bytes(..., portMAX_DELAY)` which yields the FreeRTOS task while waiting).
 
+*Deep dive:* [UART, Serial Consoles & RS-485 / Modbus RTU](../topics/interface-uart-and-rs485.md)
+
 ## 3. Two-Wire Bus (`I2c`)
 
 ```kirana
@@ -75,6 +112,8 @@ bus.write_reg(118, 244, 39)
 - **Shared-bus electrical rules**: I2C uses open-drain lines (`SDA`, `SCL`) pulled up to 3.3 V (typically 4.7 kΩ). Standard mode runs at 100 kHz (`ch32v003_evt`); Fast mode runs at 400 kHz (the other 7 boards).
 - **Production error handling**: Bare-metal `mmio` mode polls `status_reg & ready_mask` directly for minimal footprint. When building production firmware that must recover from bus lockups or NACKs, switch `SENSOR_BUS` to `"mode": "c_hal"` and implement timeout/bus-recovery logic inside `khal_i2c_write_reg` and `khal_i2c_read_reg`.
 
+*Deep dive:* [I2C Bus Explained (2-Wire Multi-Device Protocol)](../topics/interface-i2c.md)
+
 ## 4. Full-Duplex Synchronous Bus (`Spi`)
 
 ```kirana
@@ -86,6 +125,8 @@ mfr: u8 = spi.transfer(0)
 - Every `spi.transfer(tx)` clocks out 8 bits on `MOSI` while simultaneously latching 8 bits on `MISO`.
 - In `mmio` mode, waits on `status_reg & ready_mask`, writes `tx_reg`, waits again on `status_reg & ready_mask`, and returns `rx_reg`.
 - Clock speeds in starter maps range from 4 MHz (`samd21_zero`, `ch32v003_evt`) to 8 MHz (`stm32f411`, `rp2040`, `nrf52840`, `esp32c3`, `esp32c6`) and 16 MHz (`stm32h743_nucleo`).
+
+*Deep dive:* [SPI Bus Explained (High-Speed 4-Wire Full-Duplex)](../topics/interface-spi.md)
 
 ## 5. PWM (`Pwm`) and Analog Input (`Adc`)
 
@@ -103,6 +144,8 @@ pwm.set_duty(duty)
   - **10-bit (`0..1023`)**: `ch32v003_evt`
   - **12-bit (`0..4095`)**: `stm32f411_blackpill`, `rp2040_pico`, `nrf52840_dk`, `samd21_zero`, `esp32c3_devkit`, `esp32c6_devkit`
   - **16-bit (`0..65535`)**: `stm32h743_nucleo`
+
+*Deep dive:* [PWM, ADC Analog Inputs & Hardware Timers](../topics/interface-pwm-adc-and-timers.md)
 
 ## 6. Timing and Delays (`Delay`)
 
@@ -124,6 +167,13 @@ Delay.ms(250)
 
 ## Related Pages
 
+- [How the KiranaEmbedded Library Works](../topics/how-kirana-embedded-works.md)
 - [Zero-GC Embedded Architecture](../topics/zero-gc-embedded-architecture.md)
+- [ARM Cortex-M, RISC-V & Bare-Metal Boot Internals](../topics/arm-riscv-cpu-and-boot.md)
+- [Clocks, Memory-Mapped I/O (MMIO), DMA & Low-Power Modes](../topics/clocks-mmio-dma-and-power.md)
+- [RTOS & FreeRTOS Internals](../topics/rtos-and-freertos-internals.md)
+- [USB Explained (TinyUSB, Virtual Serial CDC & HID)](../topics/interface-usb.md)
+- [Audio & Specialized Buses: I2S, CAN, SDIO & 1-Wire](../topics/interface-i2s-can-sdio-and-1wire.md)
+- [Wireless Interfaces: Wi-Fi, BLE GATT & Radio Stacks](../topics/interface-wifi-ble-and-radio.md)
 - [Board Map and Catalog Schema Reference](../reference/board-map-schema.md)
 - [HAL C API Reference](../reference/hal-c-api.md)
