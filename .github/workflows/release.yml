@@ -1,0 +1,93 @@
+name: Release Kirana Embedded SDK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. v0.1.0)'
+        required: false
+        default: 'v0.1.0'
+
+permissions:
+  contents: write
+
+jobs:
+  package-and-release:
+    name: Package & Publish SDK
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Validate board maps and catalogs
+        run: |
+          python3 -c '
+          import glob, json
+          for p in sorted(glob.glob("boards/**/*.json", recursive=True)):
+              with open(p, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+              assert data.get("schema_version") == 1, f"{p}: bad schema_version"
+          print("All board map & catalog JSON files valid.")
+          '
+
+      - name: Build SDK archives and SHA256SUMS.txt
+        run: |
+          set -euo pipefail
+          mkdir -p _stage artifacts
+          cp -r arch hal boards stacks drivers examples README.md kirana.json _stage/
+          tar -czf artifacts/kirana-embedded-sdk.tar.gz -C _stage .
+          (cd _stage && zip -rq ../artifacts/kirana-embedded-sdk.zip .)
+          (cd artifacts && sha256sum kirana-embedded-sdk.tar.gz kirana-embedded-sdk.zip > SHA256SUMS.txt)
+          ls -lh artifacts
+          cat artifacts/SHA256SUMS.txt
+
+      - name: Generate Release Notes
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          TAG="${INPUT_TAG:-${GITHUB_REF_NAME}}"
+          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+          if [ -n "$PREV_TAG" ]; then
+            RANGE="${PREV_TAG}..${TAG}"
+            COMPARE_URL="https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${TAG}"
+          else
+            RANGE="${TAG}"
+            COMPARE_URL="https://github.com/${GITHUB_REPOSITORY}/commits/${TAG}"
+          fi
+          {
+            echo "## Kirana Embedded SDK ${TAG}"
+            echo ""
+            echo "Bare-metal board maps, MCU pin-mux catalogs, startup code, linker scripts, HAL adapters, protocol stacks, and peripheral drivers for KiranaLang."
+            echo ""
+            echo "### Included in SDK Archive"
+            echo "- \`boards/\` — 8 MCU boards (\`board.map.json\`, \`board.catalog.json\`, \`linker.ld\`)"
+            echo "- \`arch/\` & \`hal/\` — ARM Cortex-M & RISC-V RV32 startup + portable HAL"
+            echo "- \`stacks/\` — FreeRTOS, TinyUSB, and ESP-IDF integration hooks"
+            echo "- \`drivers/\` — BME280, MPU6050, SSD1306, W25Q, and Modbus RTU drivers"
+            echo "- \`examples/\` — End-to-end bare-metal firmware projects"
+            echo ""
+            echo "### Install with kpkg"
+            echo '```bash'
+            echo "kpkg add -g kirana-embedded"
+            echo '```'
+            echo ""
+            echo "### Links"
+            echo "- **Documentation**: https://rvanveshana.github.io/kirana-embedded/latest/"
+            echo "- **Full Changelog**: ${COMPARE_URL}"
+            echo ""
+            echo "---"
+            echo "**Author:** Ravikirana Byadarahalli · **Sponsor:** [RV Anveshana](https://rvanveshana.com)"
+          } > release_notes.md
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          name: "Kirana Embedded SDK ${{ inputs.tag || github.ref_name }}"
+          body_path: release_notes.md
+          generate_release_notes: false
+          append_body: false
+          files: artifacts/*
