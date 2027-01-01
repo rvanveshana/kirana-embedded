@@ -1,0 +1,27 @@
+# kirana: language=en
+## Portable SSD1306 128x64 I2C OLED Display Driver.
+## Uses zero dynamic allocations and works on every board with `I2c("SENSOR_BUS")`.
+
+## Sends a single SSD1306 command byte (control byte 0x00).
+def ssd1306_cmd(addr: u8, cmd: u8) -> void:
+    bus = I2c("SENSOR_BUS")
+    bus.write_reg(addr, 0, cmd)
+
+## Sends a single SSD1306 GDDRAM pixel column byte (control byte 0x40 = 64).
+def ssd1306_data(addr: u8, data: u8) -> void:
+    bus = I2c("SENSOR_BUS")
+    bus.write_reg(addr, 64, data)
+
+## Initializes an SSD1306 128x64 OLED panel with charge pump enabled.
+def ssd1306_init(addr: u8) -> void:
+    init_seq: array[u8, 10] = [174, 213, 128, 168, 63, 211, 0, 141, 20, 175]
+    for i in range(len(init_seq)):
+        ssd1306_cmd(addr, init_seq[i])
+
+## Fills a single 8-pixel-tall horizontal page with `pattern` (0x00 clears, 0xFF lights).
+def ssd1306_fill_page(addr: u8, page: u8, pattern: u8) -> void:
+    ssd1306_cmd(addr, 176 | (page & 7))
+    ssd1306_cmd(addr, 0)
+    ssd1306_cmd(addr, 16)
+    for col in range(128):
+        ssd1306_data(addr, pattern)

@@ -1,0 +1,27 @@
+# kirana: language=en
+## Portable BME280 I2C Environmental Sensor Driver (Temperature / Pressure / Humidity).
+## Works identically on STM32, RP2040, nRF52840, SAMD21, ESP32-C3/C6, and CH32V003.
+
+## Reads the BME280 chip identification register (expected 0x60 = 96).
+def bme280_read_chip_id(addr: u8) -> u8:
+    bus = I2c("SENSOR_BUS")
+    return bus.read_reg(addr, 208)
+
+## Initializes BME280 normal mode with 1x oversampling for temperature and pressure.
+def bme280_init(addr: u8) -> bool:
+    bus = I2c("SENSOR_BUS")
+    chip_id: u8 = bus.read_reg(addr, 208)
+    if chip_id != 96:
+        return false
+    bus.write_reg(addr, 242, 1)
+    bus.write_reg(addr, 244, 39)
+    bus.write_reg(addr, 245, 160)
+    return true
+
+## Reads the 20-bit raw uncompensated temperature ADC value from registers 0xFA..0xFC.
+def bme280_read_raw_temp(addr: u8) -> u32:
+    bus = I2c("SENSOR_BUS")
+    msb: u8 = bus.read_reg(addr, 250)
+    lsb: u8 = bus.read_reg(addr, 251)
+    xlsb: u8 = bus.read_reg(addr, 252)
+    return (u32(msb) << 12) | (u32(lsb) << 4) | (u32(xlsb) >> 4)

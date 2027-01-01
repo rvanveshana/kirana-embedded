@@ -1,0 +1,37 @@
+# kirana: language=en
+## Example 03: FreeRTOS / RTOS Multi-Task Producer-Consumer Firmware.
+## Uses hal/include/kirana_rtos.h externs (backed by hal/common/rtos_stub.c standalone
+## or stacks/freertos/kirana_freertos_bridge.c when linked with FreeRTOS).
+
+## Worker entry point invoked by the RTOS trampoline for each spawned task_id.
+def kirana_rtos_worker(task_id: u32) -> void:
+    led = Pin("LED")
+    uart = Uart("CONSOLE")
+    i2c = I2c("SENSOR_BUS")
+    if task_id == 1:
+        # Producer task: reads I2C sensor and pushes readings onto queue 0
+        while true:
+            sample: u8 = i2c.read_reg(72, 0)
+            _ = krtos_queue_send(0, u32(sample), 50)
+            krtos_delay_ms(100)
+    else:
+        # Consumer task: pops readings from queue 0, blinks LED, logs over UART
+        while true:
+            val: i32 = krtos_queue_recv(0, 250)
+            if val >= 0:
+                led.toggle()
+                uart.write_byte(u8(val & 255))
+
+led = Pin("LED")
+uart = Uart("CONSOLE")
+led.output()
+uart.write_str("Kirana RTOS Boot\r\n")
+
+_ = krtos_task_create(1, 1024, 2)
+_ = krtos_task_create(2, 1024, 1)
+krtos_start_scheduler()
+
+# Fallback loop when linked against bare-metal rtos_stub.c
+while true:
+    led.toggle()
+    krtos_delay_ms(500)

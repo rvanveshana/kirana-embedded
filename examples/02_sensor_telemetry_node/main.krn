@@ -1,0 +1,46 @@
+# kirana: language=en
+## Example 02: Multi-Bus Industrial Sensor & Actuator Telemetry Node.
+## Combines I2C sensor read, SPI flash ID check, ADC sampling, PWM control, and CRC-8 framing.
+
+## Samples I2C + SPI + ADC, updates PWM duty cycle, and returns CRC-8 telemetry digest.
+def sample_node(sensor_addr: u8) -> u8:
+    i2c = I2c("SENSOR_BUS")
+    spi = Spi("FLASH_SPI")
+    adc = Adc("TEMP_ADC")
+    pwm = Pwm("MOTOR_PWM")
+
+    temp_msb: u8 = i2c.read_reg(sensor_addr, 250)
+    flash_id: u8 = spi.transfer(159)
+    adc_raw: u16 = adc.read()
+
+    duty: u32 = (u32(adc_raw) * 1000) // 4096
+    pwm.set_duty(duty)
+
+    crc: u8 = khal_crc8(0, temp_msb)
+    crc = khal_crc8(crc, flash_id)
+    crc = khal_crc8(crc, u8(adc_raw & 255))
+    return crc
+
+## Runs an 8-sample window and transmits framed telemetry over UART.
+def telemetry_window(interval_ms: u32) -> u8:
+    led = Pin("LED")
+    uart = Uart("CONSOLE")
+    ring: array[u8, 8] = [0, 0, 0, 0, 0, 0, 0, 0]
+    acc: u8 = 0
+    for i in range(len(ring)):
+        sample: u8 = sample_node(118)
+        ring[i] = sample
+        acc = khal_crc8(acc, sample)
+        led.toggle()
+        Delay.ms(interval_ms)
+    uart.write_str("NODE_OK\r\n")
+    uart.write_byte(acc)
+    return acc
+
+led = Pin("LED")
+uart = Uart("CONSOLE")
+led.output()
+uart.write_str("Kirana Telemetry Node\r\n")
+
+while true:
+    _ = telemetry_window(100)

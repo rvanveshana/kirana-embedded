@@ -1,0 +1,23 @@
+# kirana: language=en
+## Portable Modbus RTU Serial Protocol Framing Driver over UART.
+## Sends a Function Code 0x03 (Read Holding Registers) frame with CRC-16.
+
+## Transmits an 8-byte Modbus RTU Read Holding Registers request over `Uart("CONSOLE")`.
+def modbus_send_read_holding(slave_id: u8, start_reg: u16, count: u16) -> u16:
+    uart = Uart("CONSOLE")
+    frame: array[u8, 6] = [
+        slave_id,
+        3,
+        u8((start_reg >> 8) & 255),
+        u8(start_reg & 255),
+        u8((count >> 8) & 255),
+        u8(count & 255)
+    ]
+    crc: u16 = 65535
+    for i in range(len(frame)):
+        b: u8 = frame[i]
+        uart.write_byte(b)
+        crc = khal_crc16_modbus(crc, b)
+    uart.write_byte(u8(crc & 255))
+    uart.write_byte(u8((crc >> 8) & 255))
+    return crc

@@ -1,0 +1,45 @@
+# kirana: language=en
+## Example 01: Bare-Metal Blink + Interactive UART Command Shell.
+## Compiles unchanged to flashable .bin / .hex / .elf on every board in boards/.
+
+## Sends a 2-digit uppercase hexadecimal byte over `Uart("CONSOLE")`.
+def uart_hex8(val: u8) -> void:
+    uart = Uart("CONSOLE")
+    hi: u8 = (val >> 4) & 15
+    lo: u8 = val & 15
+    c_hi: u8 = (48 + hi) if hi < 10 else (55 + hi)
+    c_lo: u8 = (48 + lo) if lo < 10 else (55 + lo)
+    uart.write_byte(c_hi)
+    uart.write_byte(c_lo)
+
+## Processes a single ASCII command byte ('t'=toggle LED, 's'=status, 'h'=help).
+def handle_cmd(cmd: u8) -> void:
+    led = Pin("LED")
+    btn = Pin("BTN")
+    uart = Uart("CONSOLE")
+    if cmd == 116:
+        led.toggle()
+        uart.write_str("LED toggled\r\n")
+    elif cmd == 115:
+        uart.write_str("BTN=")
+        uart.write_byte(49 if btn.read() else 48)
+        uart.write_str("\r\n")
+    elif cmd == 104:
+        uart.write_str("Cmds: t=toggle s=status h=help\r\n")
+    else:
+        uart.write_str("RX=0x")
+        uart_hex8(cmd)
+        uart.write_str("\r\n")
+
+led = Pin("LED")
+btn = Pin("BTN")
+uart = Uart("CONSOLE")
+led.output()
+btn.input()
+uart.write_str("KiranaLang Embedded Ready\r\n")
+
+while true:
+    led.toggle()
+    cmd: u8 = uart.read_byte()
+    handle_cmd(cmd)
+    Delay.ms(250)

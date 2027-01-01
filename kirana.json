@@ -1,0 +1,10 @@
+{
+  "name": "kirana-embedded",
+  "version": "0.1.0",
+  "language": "en",
+  "paths": {
+    "src": "drivers",
+    "tests": "tests",
+    "out": "dist"
+  }
+}

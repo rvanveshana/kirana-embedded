@@ -1,0 +1,38 @@
+{
+  "schema_version": 1,
+  "name": "ch32v003_evt",
+  "target": "riscv32-freestanding-none",
+  "cpu": "generic_rv32",
+  "optimize": "ReleaseSmall",
+  "arena_bytes": 0,
+  "linker_script": "linker.ld",
+  "entry": "kirana_embedded_main",
+  "entry_symbol": "_start",
+  "startup_sources": ["../../../arch/riscv32/startup_rv32.c"],
+  "c_sources": ["../../../hal/common/crc_checksum.c"],
+  "c_includes": ["../../../hal/include"],
+  "pins": {
+    "LED": { "mode": "mmio", "base": "0x40011400", "dir_reg": "0x00", "read_reg": "0x08", "set_reg": "0x10", "clear_reg": "0x14", "bit": 4, "active_low": false },
+    "BTN": { "mode": "mmio", "base": "0x40011400", "dir_reg": "0x00", "read_reg": "0x08", "set_reg": "0x10", "clear_reg": "0x14", "bit": 2, "active_low": true }
+  },
+  "uarts": {
+    "CONSOLE": { "mode": "mmio", "base": "0x40013800", "status_reg": "0x00", "tx_reg": "0x04", "rx_reg": "0x04", "tx_ready_mask": "0x80", "rx_ready_mask": "0x20", "baud": 115200 }
+  },
+  "i2cs": {
+    "SENSOR_BUS": { "mode": "mmio", "base": "0x40005400", "addr_reg": "0x08", "tx_reg": "0x10", "rx_reg": "0x10", "status_reg": "0x14", "ready_mask": "0x01" }
+  },
+  "spis": {
+    "FLASH_SPI": { "mode": "mmio", "base": "0x40013000", "status_reg": "0x08", "tx_reg": "0x0C", "rx_reg": "0x0C", "ready_mask": "0x02" }
+  },
+  "pwms": {
+    "MOTOR_PWM": { "mode": "mmio", "base": "0x40012C00", "duty_reg": "0x34", "period_reg": "0x2C" }
+  },
+  "adcs": {
+    "TEMP_ADC": { "mode": "mmio", "base": "0x40012400", "status_reg": "0x00", "data_reg": "0x4C", "ready_mask": "0x02" }
+  },
+  "delay": { "mode": "busy_wait", "cpu_hz": 48000000 },
+  "extern_symbols": [
+    { "name": "khal_crc8", "params": ["u8", "u8"], "ret": "u8" },
+    { "name": "khal_crc16_modbus", "params": ["u16", "u8"], "ret": "u16" }
+  ]
+}

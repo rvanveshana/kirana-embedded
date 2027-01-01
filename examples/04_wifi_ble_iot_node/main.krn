@@ -1,0 +1,29 @@
+# kirana: language=en
+## Example 04: ESP32-C3 / ESP32-C6 Wi-Fi + BLE Telemetry Node.
+## Builds into a zero-overhead static library (libkirana_app.a + libkirana_app.h)
+## linked with ESP-IDF via stacks/esp_idf/CMakeLists.txt.
+
+## Reads sensor data and publishes over Wi-Fi HTTP and BLE GATT notifications.
+def publish_reading(sample: u32) -> void:
+    if kwifi_is_connected() != 0:
+        _ = kwifi_http_post_u32(1, 10, sample)
+    if kble_is_connected() != 0:
+        _ = kble_notify_u32(1, sample)
+
+led = Pin("LED")
+uart = Uart("CONSOLE")
+adc = Adc("TEMP_ADC")
+
+uart.write_str("Kirana Wi-Fi + BLE Node\r\n")
+_ = kwifi_init()
+_ = kwifi_connect_profile(0)
+_ = kble_init()
+_ = kble_advertise(1)
+
+while true:
+    raw: u16 = adc.read()
+    publish_reading(u32(raw))
+    led.high()
+    krtos_delay_ms(200)
+    led.low()
+    krtos_delay_ms(800)

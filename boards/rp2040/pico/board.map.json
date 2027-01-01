@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "name": "rp2040_pico",
+  "target": "thumb-freestanding-eabi",
+  "cpu": "cortex_m0plus",
+  "optimize": "ReleaseSmall",
+  "arena_bytes": 0,
+  "linker_script": "linker.ld",
+  "entry": "kirana_embedded_main",
+  "entry_symbol": "Reset_Handler",
+  "startup_sources": ["../../../arch/cortex_m/startup_cm.c"],
+  "c_sources": ["../../../hal/common/crc_checksum.c", "../../../hal/common/rtos_stub.c"],
+  "c_includes": ["../../../hal/include"],
+  "pins": {
+    "LED": { "mode": "mmio", "base": "0xD0000000", "dir_reg": "0x24", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 25, "active_low": false },
+    "BTN": { "mode": "mmio", "base": "0xD0000000", "dir_reg": "0x28", "read_reg": "0x04", "set_reg": "0x14", "clear_reg": "0x18", "bit": 15, "active_low": true }
+  },
+  "uarts": {
+    "CONSOLE": { "mode": "mmio", "base": "0x40034000", "status_reg": "0x18", "tx_reg": "0x00", "rx_reg": "0x00", "tx_ready_mask": "0x80", "rx_ready_mask": "0x40", "baud": 115200 }
+  },
+  "i2cs": {
+    "SENSOR_BUS": { "mode": "mmio", "base": "0x40044000", "addr_reg": "0x04", "tx_reg": "0x10", "rx_reg": "0x10", "status_reg": "0x70", "ready_mask": "0x02" }
+  },
+  "spis": {
+    "FLASH_SPI": { "mode": "mmio", "base": "0x4003C000", "status_reg": "0x0C", "tx_reg": "0x08", "rx_reg": "0x08", "ready_mask": "0x02" }
+  },
+  "pwms": {
+    "MOTOR_PWM": { "mode": "mmio", "base": "0x40050000", "duty_reg": "0x0C", "period_reg": "0x10" }
+  },
+  "adcs": {
+    "TEMP_ADC": { "mode": "mmio", "base": "0x4004C000", "status_reg": "0x00", "data_reg": "0x04", "ready_mask": "0x100" }
+  },
+  "delay": { "mode": "busy_wait", "cpu_hz": 125000000 },
+  "extern_symbols": [
+    { "name": "khal_crc8", "params": ["u8", "u8"], "ret": "u8" },
+    { "name": "khal_crc16_modbus", "params": ["u16", "u8"], "ret": "u16" },
+    { "name": "krtos_task_create", "params": ["u32", "u32", "u32"], "ret": "i32" },
+    { "name": "krtos_delay_ms", "params": ["u32"], "ret": "void" },
+    { "name": "krtos_tick_ms", "params": [], "ret": "u32" },
+    { "name": "krtos_queue_send", "params": ["u32", "u32", "u32"], "ret": "i32" },
+    { "name": "krtos_queue_recv", "params": ["u32", "u32"], "ret": "i32" },
+    { "name": "krtos_start_scheduler", "params": [], "ret": "void" }
+  ]
+}

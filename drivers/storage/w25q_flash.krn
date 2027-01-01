@@ -1,0 +1,19 @@
+# kirana: language=en
+## Portable W25Qxx SPI NOR Flash Driver (JEDEC ID & Status Register).
+## Works on any board defining `Spi("FLASH_SPI")` in `board.map.json`.
+
+## Reads the 24-bit JEDEC Manufacturer + Device ID via command 0x9F (159).
+def w25q_read_jedec_id() -> u32:
+    spi = Spi("FLASH_SPI")
+    _ = spi.transfer(159)
+    mfr: u8 = spi.transfer(0)
+    mem_type: u8 = spi.transfer(0)
+    cap: u8 = spi.transfer(0)
+    return (u32(mfr) << 16) | (u32(mem_type) << 8) | u32(cap)
+
+## Reads Status Register-1 via command 0x05 and returns true while BUSY (bit 0) is set.
+def w25q_is_busy() -> bool:
+    spi = Spi("FLASH_SPI")
+    _ = spi.transfer(5)
+    sr1: u8 = spi.transfer(0)
+    return (sr1 & 1) != 0

@@ -1,0 +1,11 @@
+# Build & firmware artifacts
+dist/
+build/
+.kirana/
+*.bin
+*.hex
+*.elf
+*.o
+*.a
+*.map
+*.log

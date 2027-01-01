@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "name": "nrf52840_dk",
+  "target": "thumb-freestanding-eabi",
+  "cpu": "cortex_m4",
+  "optimize": "ReleaseSmall",
+  "arena_bytes": 0,
+  "linker_script": "linker.ld",
+  "entry": "kirana_embedded_main",
+  "entry_symbol": "Reset_Handler",
+  "startup_sources": ["../../../arch/cortex_m/startup_cm.c"],
+  "c_sources": ["../../../hal/common/crc_checksum.c", "../../../hal/common/rtos_stub.c"],
+  "c_includes": ["../../../hal/include"],
+  "pins": {
+    "LED": { "mode": "mmio", "base": "0x50000000", "dir_reg": "0x518", "read_reg": "0x510", "set_reg": "0x508", "clear_reg": "0x50C", "bit": 13, "active_low": true },
+    "BTN": { "mode": "mmio", "base": "0x50000000", "dir_reg": "0x51C", "read_reg": "0x510", "set_reg": "0x508", "clear_reg": "0x50C", "bit": 11, "active_low": true }
+  },
+  "uarts": {
+    "CONSOLE": { "mode": "mmio", "base": "0x40002000", "status_reg": "0x11C", "tx_reg": "0x51C", "rx_reg": "0x518", "tx_ready_mask": "0x01", "rx_ready_mask": "0x01", "baud": 115200 }
+  },
+  "i2cs": {
+    "SENSOR_BUS": { "mode": "mmio", "base": "0x40003000", "addr_reg": "0x588", "tx_reg": "0x51C", "rx_reg": "0x518", "status_reg": "0x11C", "ready_mask": "0x01" }
+  },
+  "spis": {
+    "FLASH_SPI": { "mode": "mmio", "base": "0x40004000", "status_reg": "0x108", "tx_reg": "0x51C", "rx_reg": "0x518", "ready_mask": "0x01" }
+  },
+  "pwms": {
+    "MOTOR_PWM": { "mode": "mmio", "base": "0x4001C000", "duty_reg": "0x520", "period_reg": "0x508" }
+  },
+  "adcs": {
+    "TEMP_ADC": { "mode": "mmio", "base": "0x40007000", "status_reg": "0x104", "data_reg": "0x62C", "ready_mask": "0x01" }
+  },
+  "delay": { "mode": "busy_wait", "cpu_hz": 64000000 },
+  "extern_symbols": [
+    { "name": "khal_crc8", "params": ["u8", "u8"], "ret": "u8" },
+    { "name": "khal_crc16_modbus", "params": ["u16", "u8"], "ret": "u16" },
+    { "name": "krtos_task_create", "params": ["u32", "u32", "u32"], "ret": "i32" },
+    { "name": "krtos_delay_ms", "params": ["u32"], "ret": "void" },
+    { "name": "krtos_tick_ms", "params": [], "ret": "u32" },
+    { "name": "krtos_queue_send", "params": ["u32", "u32", "u32"], "ret": "i32" },
+    { "name": "krtos_queue_recv", "params": ["u32", "u32"], "ret": "i32" },
+    { "name": "krtos_start_scheduler", "params": [], "ret": "void" },
+    { "name": "kble_init", "params": [], "ret": "i32" },
+    { "name": "kble_advertise", "params": ["u8"], "ret": "i32" },
+    { "name": "kble_is_connected", "params": [], "ret": "u8" },
+    { "name": "kble_notify_u32", "params": ["u16", "u32"], "ret": "i32" }
+  ]
+}

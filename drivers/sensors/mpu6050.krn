@@ -1,0 +1,20 @@
+# kirana: language=en
+## Portable MPU6050 6-Axis IMU (Accelerometer + Gyroscope) I2C Driver.
+## Works on any board defining an `I2c("SENSOR_BUS")` binding in `board.map.json`.
+
+## Verifies WHO_AM_I register (0x75 = 117, expected 0x68 = 104) and wakes the IMU.
+def mpu6050_init(addr: u8) -> bool:
+    bus = I2c("SENSOR_BUS")
+    who: u8 = bus.read_reg(addr, 117)
+    if who != 104:
+        return false
+    # Clear sleep bit in PWR_MGMT_1 (0x6B = 107)
+    bus.write_reg(addr, 107, 0)
+    return true
+
+## Reads a 16-bit big-endian sensor axis starting at `reg_hi` (e.g., 0x3B = 59 for ACCEL_X).
+def mpu6050_read_axis(addr: u8, reg_hi: u8) -> u16:
+    bus = I2c("SENSOR_BUS")
+    hi: u8 = bus.read_reg(addr, reg_hi)
+    lo: u8 = bus.read_reg(addr, reg_hi + 1)
+    return (u16(hi) << 8) | u16(lo)

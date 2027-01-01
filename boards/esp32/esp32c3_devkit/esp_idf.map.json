@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "name": "esp32c3_devkit_espidf",
+  "target": "riscv32-freestanding-none",
+  "cpu": "generic_rv32",
+  "optimize": "ReleaseSmall",
+  "arena_bytes": 0,
+  "entry": "kirana_embedded_main",
+  "c_includes": ["../../../hal/include"],
+  "pins": {
+    "LED": { "mode": "c_hal", "hal_write_fn": "khal_gpio_write", "hal_read_fn": "khal_gpio_read", "hal_id": 8, "active_low": true },
+    "BTN": { "mode": "c_hal", "hal_read_fn": "khal_gpio_read", "hal_id": 9, "active_low": true }
+  },
+  "uarts": {
+    "CONSOLE": { "mode": "c_hal", "hal_write_byte_fn": "khal_uart_write_byte", "hal_read_byte_fn": "khal_uart_read_byte", "hal_id": 0, "baud": 115200 }
+  },
+  "i2cs": {
+    "SENSOR_BUS": { "mode": "c_hal", "hal_write_fn": "khal_i2c_write_reg", "hal_read_fn": "khal_i2c_read_reg", "hal_id": 0 }
+  },
+  "spis": {
+    "FLASH_SPI": { "mode": "c_hal", "hal_transfer_fn": "khal_spi_transfer", "hal_id": 0 }
+  },
+  "pwms": {
+    "MOTOR_PWM": { "mode": "c_hal", "hal_set_duty_fn": "khal_pwm_set_duty", "hal_id": 0 }
+  },
+  "adcs": {
+    "TEMP_ADC": { "mode": "c_hal", "hal_read_fn": "khal_adc_read", "hal_id": 0 }
+  },
+  "delay": { "mode": "c_hal", "hal_delay_ms_fn": "khal_delay_ms", "hal_delay_us_fn": "khal_delay_us" },
+  "extern_symbols": [
+    { "name": "kwifi_init", "params": [], "ret": "i32" },
+    { "name": "kwifi_connect_profile", "params": ["u32"], "ret": "i32" },
+    { "name": "kwifi_is_connected", "params": [], "ret": "u8" },
+    { "name": "kwifi_http_post_u32", "params": ["u32", "u32", "u32"], "ret": "i32" },
+    { "name": "kble_init", "params": [], "ret": "i32" },
+    { "name": "kble_advertise", "params": ["u8"], "ret": "i32" },
+    { "name": "kble_is_connected", "params": [], "ret": "u8" },
+    { "name": "kble_notify_u32", "params": ["u16", "u32"], "ret": "i32" },
+    { "name": "krtos_delay_ms", "params": ["u32"], "ret": "void" },
+    { "name": "krtos_tick_ms", "params": [], "ret": "u32" }
+  ]
+}
