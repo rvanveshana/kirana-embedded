@@ -1,9 +1,33 @@
 # kirana: language=en
-## Example 03: FreeRTOS / RTOS Multi-Task Producer-Consumer Firmware.
-## Uses hal/include/kirana_rtos.h externs (backed by hal/common/rtos_stub.c standalone
-## or stacks/freertos/kirana_freertos_bridge.c when linked with FreeRTOS).
+## examples.03_freertos_multitask — Multi-Task RTOS Producer-Consumer Firmware.
+##
+## Spawns two tasks using the `hal/include/kirana_rtos.h` C-HAL contract (`krtos_task_create`,
+## `krtos_queue_send`, `krtos_queue_recv`, `krtos_delay_ms`, `krtos_start_scheduler`). Links
+## standalone against `hal/common/rtos_stub.c` (with a bare-metal fallback loop) or against
+## `stacks/freertos/kirana_freertos_bridge.c` and FreeRTOS in production builds.
 
-## Worker entry point invoked by the RTOS trampoline for each spawned task_id.
+## RTOS task entry point invoked by `krtos_trampoline` for each created worker task.
+##
+## Dispatches on `task_id`: task `1` runs the producer loop, reading register `0` from I2C
+## address `72` (`0x48`, e.g. TMP102/LM75) every 100 ms and pushing it onto queue `0` with a
+## 50 ms send timeout; any other `task_id` (such as `2`) runs the consumer loop, blocking up
+## to 250 ms on queue `0`, toggling `Pin("LED")`, and forwarding each received byte to
+## `Uart("CONSOLE")`.
+##
+## @param task_id: Logical worker ID passed to `krtos_task_create` (`1`=producer, `2`=consumer).
+## @returns Never returns under a live RTOS scheduler (`void`); loops indefinitely per task.
+## @note Exported as C symbol `kirana_rtos_worker` and invoked by `stacks/freertos/kirana_freertos_bridge.c`.
+## @example Spawning producer and consumer tasks before starting the scheduler
+## ```kirana
+## _ = krtos_task_create(1, 1024, 2)   # Producer at higher priority 2
+## _ = krtos_task_create(2, 1024, 1)   # Consumer at priority 1
+## krtos_start_scheduler()
+## ```
+## @example Running a single consumer worker with a larger stack
+## ```kirana
+## _ = krtos_task_create(2, 2048, 1)
+## krtos_start_scheduler()
+## ```
 def kirana_rtos_worker(task_id: u32) -> void:
     led = Pin("LED")
     uart = Uart("CONSOLE")

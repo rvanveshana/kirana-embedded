@@ -1,13 +1,83 @@
 # kirana: language=en
-## Portable BME280 I2C Environmental Sensor Driver (Temperature / Pressure / Humidity).
-## Works identically on STM32, RP2040, nRF52840, SAMD21, ESP32-C3/C6, and CH32V003.
+## drivers.sensors.bme280 — Portable BME280 I2C Environmental Sensor Driver.
+##
+## Communicates with Bosch BME280 temperature, pressure, and humidity sensors over
+## `I2c("SENSOR_BUS")` without heap allocations or vendor-specific register code. Works
+## identically on STM32F411, STM32H743, RP2040 Pico, nRF52840, SAMD21, ESP32-C3/C6, and
+## CH32V003.
 
-## Reads the BME280 chip identification register (expected 0x60 = 96).
+## Reads the BME280 chip identification register (`0xD0` = 208) over `I2c("SENSOR_BUS")`.
+##
+## Queries register `208` (`0xD0`) at 7-bit I2C address `addr`. Genuine Bosch BME280 parts
+## return `96` (`0x60`). Returning `0` or `255` typically indicates missing I2C pull-up
+## resistors, swapped SDA/SCL lines, or a mismatched `SDO` address strapping (`0x76` vs `0x77`).
+##
+## @param addr: 7-bit I2C slave address of the sensor (`118` = `0x76` when SDO=GND, `119` = `0x77` when SDO=VDDIO).
+## @returns Raw 8-bit register `0xD0` (`96`/`0x60` = BME280; `88`/`0x58` = BMP280).
+## @see bme280_init()
+## @example Probing a BME280 at the default address 0x76 (118)
+## ```kirana
+## chip_id: u8 = bme280_read_chip_id(118)
+## if chip_id == 96:
+##     led = Pin("LED")
+##     led.high()
+## ```
+## @example Auto-detecting whether SDO is strapped to 0x76 (118) or 0x77 (119)
+## ```kirana
+## sensor_addr: u8 = 118
+## if bme280_read_chip_id(118) != 96:
+##     if bme280_read_chip_id(119) == 96:
+##         sensor_addr = 119
+## ```
+## @example Logging a sensor probe failure over UART
+## ```kirana
+## uart = Uart("CONSOLE")
+## id_val: u8 = bme280_read_chip_id(118)
+## if id_val != 96:
+##     uart.write_str("BME280 missing\r\n")
+## ```
 def bme280_read_chip_id(addr: u8) -> u8:
     bus = I2c("SENSOR_BUS")
     return bus.read_reg(addr, 208)
 
-## Initializes BME280 normal mode with 1x oversampling for temperature and pressure.
+## Verifies the BME280 chip ID and configures continuous normal measurement mode.
+##
+## First reads register `0xD0` (`208`) and immediately returns `false` if the response is not
+## `96` (`0x60`). On a match, writes the three configuration registers in datasheet order:
+## `ctrl_hum` (`0xF2` = 242) = `1` (1x humidity oversampling), `ctrl_meas` (`0xF4` = 244) = `39`
+## (`0x27`: 1x temp, 1x pressure, normal mode), and `config` (`0xF5` = 245) = `160` (`0xA0`:
+## 1000 ms standby time, IIR filter off).
+##
+## @param addr: 7-bit I2C slave address of the BME280 (`118` = `0x76` or `119` = `0x77`).
+## @returns `true` if chip ID `0x60` matched and config registers were written, else `false`.
+## @note `ctrl_hum` (`0xF2`) takes effect only after `ctrl_meas` (`0xF4`) is written.
+## @see bme280_read_chip_id()
+## @see bme280_read_raw_temp()
+## @example Initializing a BME280 at 0x76 and checking startup status
+## ```kirana
+## uart = Uart("CONSOLE")
+## ok: bool = bme280_init(118)
+## if ok:
+##     uart.write_str("BME280 ready\r\n")
+## else:
+##     uart.write_str("BME280 init failed\r\n")
+## ```
+## @example Falling back to secondary address 0x77 (119) on dual-sensor boards
+## ```kirana
+## active_addr: u8 = 118
+## if not bme280_init(118):
+##     if bme280_init(119):
+##         active_addr = 119
+## ```
+## @example Retrying initialization with a power-up delay
+## ```kirana
+## ready: bool = false
+## for attempt in range(3):
+##     if bme280_init(118):
+##         ready = true
+##     else:
+##         Delay.ms(50)
+## ```
 def bme280_init(addr: u8) -> bool:
     bus = I2c("SENSOR_BUS")
     chip_id: u8 = bus.read_reg(addr, 208)
@@ -18,7 +88,40 @@ def bme280_init(addr: u8) -> bool:
     bus.write_reg(addr, 245, 160)
     return true
 
-## Reads the 20-bit raw uncompensated temperature ADC value from registers 0xFA..0xFC.
+## Reads the 20-bit raw uncompensated temperature ADC value from registers `0xFA..0xFC`.
+##
+## Reads `temp_msb` (`250` = `0xFA`), `temp_lsb` (`251` = `0xFB`), and `temp_xlsb` (`252` = `0xFC`)
+## over `I2c("SENSOR_BUS")` and packs them into an unsigned 20-bit integer in the range
+## `0..1048575` using `(msb << 12) | (lsb << 4) | (xlsb >> 4)`.
+##
+## @param addr: 7-bit I2C slave address of an initialized BME280 (`118` = `0x76` or `119` = `0x77`).
+## @returns 20-bit unsigned raw ADC temperature (`u32`; `524288` / `0x80000` means skipped).
+## @note Call `bme280_init(addr)` first; apply factory calibration from `0x88..0x8D` for degC.
+## @see bme280_init()
+## @example Reading raw temperature in a periodic telemetry loop
+## ```kirana
+## if bme280_init(118):
+##     Delay.ms(20)
+##     raw_t: u32 = bme280_read_raw_temp(118)
+##     if raw_t != 524288:
+##         led = Pin("LED")
+##         led.toggle()
+## ```
+## @example Averaging 4 consecutive temperature samples without floating point
+## ```kirana
+## acc: u32 = 0
+## for i in range(4):
+##     acc = acc + bme280_read_raw_temp(118)
+##     Delay.ms(10)
+## avg_raw: u32 = acc >> 2
+## ```
+## @example Comparing raw temperature against a fixed alert threshold
+## ```kirana
+## raw_t: u32 = bme280_read_raw_temp(118)
+## if raw_t > 600000:
+##     uart = Uart("CONSOLE")
+##     uart.write_str("TEMP_HIGH\r\n")
+## ```
 def bme280_read_raw_temp(addr: u8) -> u32:
     bus = I2c("SENSOR_BUS")
     msb: u8 = bus.read_reg(addr, 250)

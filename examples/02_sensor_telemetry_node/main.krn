@@ -1,8 +1,28 @@
 # kirana: language=en
-## Example 02: Multi-Bus Industrial Sensor & Actuator Telemetry Node.
-## Combines I2C sensor read, SPI flash ID check, ADC sampling, PWM control, and CRC-8 framing.
+## examples.02_sensor_telemetry_node — Multi-Bus Industrial Sensor and Actuator Node.
+##
+## Combines `I2c("SENSOR_BUS")`, `Spi("FLASH_SPI")`, `Adc("TEMP_ADC")`, `Pwm("MOTOR_PWM")`,
+## `Pin("LED")`, `Uart("CONSOLE")`, and the C-HAL `khal_crc8` helper into a deterministic
+## bare-metal sampling loop with zero dynamic memory allocation.
 
-## Samples I2C + SPI + ADC, updates PWM duty cycle, and returns CRC-8 telemetry digest.
+## Samples I2C, SPI, and ADC peripherals, updates PWM duty cycle, and computes a CRC-8 digest.
+##
+## Reads temperature MSB register `0xFA` (`250`) from the I2C sensor at `sensor_addr`, issues
+## SPI JEDEC probe byte `0x9F` (`159`) on `Spi("FLASH_SPI")`, reads a raw ADC sample from
+## `Adc("TEMP_ADC")`, scales the 12-bit reading into `0..999` for `Pwm("MOTOR_PWM")`, and
+## folds all three sensor bytes through `khal_crc8`.
+##
+## @param sensor_addr: 7-bit I2C address of the environmental sensor (typically `118` = `0x76` for BME280).
+## @returns 8-bit SMBus CRC-8 checksum (`u8`) covering the I2C byte, SPI byte, and low byte of the ADC reading.
+## @see telemetry_window()
+## @example Collecting one telemetry digest from a BME280 at 0x76 (118)
+## ```kirana
+## digest: u8 = sample_node(118)
+## ```
+## @example Polling an alternate sensor address 0x77 (119)
+## ```kirana
+## digest: u8 = sample_node(119)
+## ```
 def sample_node(sensor_addr: u8) -> u8:
     i2c = I2c("SENSOR_BUS")
     spi = Spi("FLASH_SPI")
@@ -21,7 +41,24 @@ def sample_node(sensor_addr: u8) -> u8:
     crc = khal_crc8(crc, u8(adc_raw & 255))
     return crc
 
-## Runs an 8-sample window and transmits framed telemetry over UART.
+## Collects an 8-sample telemetry window into a fixed stack ring buffer and reports over UART.
+##
+## Runs `sample_node(118)` eight times, stores each digest in a stack-allocated `array[u8, 8]`,
+## folds all eight digests into a running CRC-8 accumulator via `khal_crc8`, toggles
+## `Pin("LED")` on every sample, waits `interval_ms`, and writes `"NODE_OK\r\n"` followed by
+## the final accumulator byte to `Uart("CONSOLE")`.
+##
+## @param interval_ms: Delay in milliseconds between consecutive samples within the 8-sample window.
+## @returns Combined 8-bit CRC-8 accumulator (`u8`) over the 8 collected samples.
+## @see sample_node()
+## @example Running an 800 ms telemetry window (8 samples x 100 ms)
+## ```kirana
+## summary_crc: u8 = telemetry_window(100)
+## ```
+## @example Fast bench verification window (8 samples x 10 ms)
+## ```kirana
+## summary_crc: u8 = telemetry_window(10)
+## ```
 def telemetry_window(interval_ms: u32) -> u8:
     led = Pin("LED")
     uart = Uart("CONSOLE")

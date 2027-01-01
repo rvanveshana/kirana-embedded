@@ -1,9 +1,32 @@
 # kirana: language=en
-## Example 04: ESP32-C3 / ESP32-C6 Wi-Fi + BLE Telemetry Node.
-## Builds into a zero-overhead static library (libkirana_app.a + libkirana_app.h)
-## linked with ESP-IDF via stacks/esp_idf/CMakeLists.txt.
+## examples.04_wifi_ble_iot_node — ESP32-C3 / ESP32-C6 Wi-Fi and BLE Telemetry Node.
+##
+## Compiles with `kirana build --embedded --static-lib --map boards/esp32/esp32c3_devkit/esp_idf.map.json`
+## into a compact RISC-V static archive (`libkirana_app.a` + `libkirana_app.h`) that links
+## inside an ESP-IDF component via `stacks/esp_idf/CMakeLists.txt`.
 
-## Reads sensor data and publishes over Wi-Fi HTTP and BLE GATT notifications.
+## Publishes one numeric sensor reading over active Wi-Fi HTTP and BLE GATT transports.
+##
+## Checks `kwifi_is_connected()` and, when non-zero, posts `sample` to endpoint `1` under
+## metric `10` via `kwifi_http_post_u32(1, 10, sample)`. Independently checks
+## `kble_is_connected()` and, when non-zero, sends a BLE GATT notification on characteristic
+## handle `1` via `kble_notify_u32(1, sample)`. If neither link is connected, returns cleanly
+## without blocking.
+##
+## @param sample: Unsigned 32-bit telemetry value (for example a 12-bit ADC sample widened to `u32`).
+## @returns Nothing (`void`). Dispatches best-effort telemetry to whichever radio transports are connected.
+## @note Requires `kwifi_*` and `kble_*` externs from `kirana_radio.h` in `esp_idf.map.json`.
+## @example Publishing an ADC sample to Wi-Fi and BLE subscribers
+## ```kirana
+## adc = Adc("TEMP_ADC")
+## raw: u16 = adc.read()
+## publish_reading(u32(raw))
+## ```
+## @example Publishing a zero or boundary sensor value safely
+## ```kirana
+## publish_reading(0)
+## publish_reading(4095)
+## ```
 def publish_reading(sample: u32) -> void:
     if kwifi_is_connected() != 0:
         _ = kwifi_http_post_u32(1, 10, sample)
