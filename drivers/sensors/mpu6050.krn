@@ -1,8 +1,46 @@
 # kirana: language=en
-## Portable MPU6050 6-Axis IMU (Accelerometer + Gyroscope) I2C Driver.
-## Works on any board defining an `I2c("SENSOR_BUS")` binding in `board.map.json`.
+## drivers.sensors.mpu6050 — Portable MPU6050 6-Axis IMU I2C Driver.
+##
+## Interfaces with InvenSense MPU-6050 accelerometer and gyroscope modules over
+## `I2c("SENSOR_BUS")`. Uses pure static types (`u8`, `u16`, `bool`) and zero dynamic memory
+## so the same driver compiles across ARM Cortex-M and RISC-V targets.
 
-## Verifies WHO_AM_I register (0x75 = 117, expected 0x68 = 104) and wakes the IMU.
+## Verifies the MPU6050 `WHO_AM_I` register and wakes the IMU from power-on sleep mode.
+##
+## Reads register `117` (`0x75`, `WHO_AM_I`) at 7-bit address `addr` and checks for the
+## expected device identity `104` (`0x68`). If matched, clears the `SLEEP` bit by writing `0`
+## to `PWR_MGMT_1` (`107` = `0x6B`), enabling the accelerometer, gyroscope, and internal 8 MHz
+## oscillator.
+##
+## @param addr: 7-bit I2C slave address (`104` = `0x68` when AD0=GND, `105` = `0x69` when AD0=VCC).
+## @returns `true` if `WHO_AM_I` matched `0x68` and wake succeeded; `false` otherwise.
+## @note Wait ~30 ms after waking before trusting the first gyroscope sample so the MEMS oscillator stabilizes.
+## @see mpu6050_read_axis()
+## @example Initializing an MPU6050 on default address 0x68 (104)
+## ```kirana
+## uart = Uart("CONSOLE")
+## if mpu6050_init(104):
+##     Delay.ms(30)
+##     uart.write_str("MPU6050 online\r\n")
+## else:
+##     uart.write_str("MPU6050 not found\r\n")
+## ```
+## @example Probing secondary AD0-high address 0x69 (105)
+## ```kirana
+## imu_addr: u8 = 104
+## if not mpu6050_init(104):
+##     if mpu6050_init(105):
+##         imu_addr = 105
+## ```
+## @example Retrying wake-up during brown-out recovery
+## ```kirana
+## ok: bool = false
+## for tries in range(3):
+##     if mpu6050_init(104):
+##         ok = true
+##     else:
+##         Delay.ms(25)
+## ```
 def mpu6050_init(addr: u8) -> bool:
     bus = I2c("SENSOR_BUS")
     who: u8 = bus.read_reg(addr, 117)
@@ -12,7 +50,37 @@ def mpu6050_init(addr: u8) -> bool:
     bus.write_reg(addr, 107, 0)
     return true
 
-## Reads a 16-bit big-endian sensor axis starting at `reg_hi` (e.g., 0x3B = 59 for ACCEL_X).
+## Reads a 16-bit big-endian sensor axis value from two consecutive MPU6050 registers.
+##
+## Fetches the high byte at `reg_hi` and the low byte at `reg_hi + 1` over `I2c("SENSOR_BUS")`
+## and combines them as `(u16(hi) << 8) | u16(lo)`. Common axis start registers are:
+## `59` (`0x3B` ACCEL_X), `61` (`0x3D` ACCEL_Y), `63` (`0x3F` ACCEL_Z), `65` (`0x41` TEMP),
+## `67` (`0x43` GYRO_X), `69` (`0x45` GYRO_Y), and `71` (`0x47` GYRO_Z).
+##
+## @param addr: 7-bit I2C slave address of an initialized MPU6050 (`104` = `0x68` or `105` = `0x69`).
+## @param reg_hi: High-byte register of the 16-bit pair (e.g. `59` = `0x3B` for ACCEL_XOUT_H).
+## @returns Raw 16-bit unsigned bit pattern representing the two's-complement reading (`u16`).
+## @note Values use signed 16-bit two's complement (`>= 32768` represents negative readings).
+## @see mpu6050_init()
+## @example Reading all three accelerometer axes (X, Y, Z)
+## ```kirana
+## ax: u16 = mpu6050_read_axis(104, 59)   # 0x3B ACCEL_XOUT_H
+## ay: u16 = mpu6050_read_axis(104, 61)   # 0x3D ACCEL_YOUT_H
+## az: u16 = mpu6050_read_axis(104, 63)   # 0x3F ACCEL_ZOUT_H
+## ```
+## @example Reading Z-axis gyroscope rate and internal die temperature
+## ```kirana
+## temp_raw: u16 = mpu6050_read_axis(104, 65)  # 0x41 TEMP_OUT_H
+## gz_raw: u16 = mpu6050_read_axis(104, 71)    # 0x47 GYRO_ZOUT_H
+## ```
+## @example Detecting a negative tilt sign bit on X-axis acceleration
+## ```kirana
+## ax_bits: u16 = mpu6050_read_axis(104, 59)
+## is_negative: bool = (ax_bits & 32768) != 0
+## if is_negative:
+##     led = Pin("LED")
+##     led.high()
+## ```
 def mpu6050_read_axis(addr: u8, reg_hi: u8) -> u16:
     bus = I2c("SENSOR_BUS")
     hi: u8 = bus.read_reg(addr, reg_hi)

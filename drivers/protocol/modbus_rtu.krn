@@ -1,8 +1,48 @@
 # kirana: language=en
-## Portable Modbus RTU Serial Protocol Framing Driver over UART.
-## Sends a Function Code 0x03 (Read Holding Registers) frame with CRC-16.
+## drivers.protocol.modbus_rtu — Portable Modbus RTU Serial Framing Driver.
+##
+## Builds and transmits standard 8-byte Modbus RTU Function Code `0x03` (Read Holding
+## Registers) request frames over `Uart("CONSOLE")` with incremental CRC-16/MODBUS checksum
+## computation via `khal_crc16_modbus` (`hal/common/crc_checksum.c`). Requires zero heap
+## allocation and compiles across all 8 boards in `boards/`.
 
-## Transmits an 8-byte Modbus RTU Read Holding Registers request over `Uart("CONSOLE")`.
+## Transmits an 8-byte Modbus RTU Read Holding Registers (`0x03`) frame over `Uart("CONSOLE")`.
+##
+## Packs the 6-byte big-endian PDU header `[slave_id, 0x03, start_hi, start_lo, count_hi, count_lo]`
+## into a stack-allocated `array[u8, 6]`, streams each byte out of `Uart("CONSOLE")` while updating
+## the CRC-16/MODBUS accumulator (`seed = 0xFFFF`, polynomial `0xA001`), and appends the 16-bit
+## CRC in Modbus little-endian wire order (low byte first, high byte second).
+##
+## @param slave_id: Modbus RTU node address (`1..247` unicast; `0` broadcasts with no reply).
+## @param start_reg: Zero-based starting holding register address (`0..65535`, big-endian).
+## @param count: Number of consecutive 16-bit holding registers to read (spec range `1..125`).
+## @returns Computed 16-bit Modbus CRC-16 (`u16`) appended to the transmitted frame.
+## @note Requires `khal_crc16_modbus` in `extern_symbols` and `hal/common/crc_checksum.c`.
+## @warning On half-duplex RS-485 (e.g. MAX485), drive DE/RE high before sending and wait for
+##   TX completion plus a 3.5-character silent interval before releasing the bus.
+## @example Polling 2 holding registers from a temperature controller at slave ID 1
+## ```kirana
+## # Read 2 registers starting at 0x0000 from slave 1
+## crc: u16 = modbus_send_read_holding(1, 0, 2)
+## Delay.ms(20)
+## ```
+## @example Reading a high register offset with half-duplex RS-485 DE pin control
+## ```kirana
+## de_pin = Pin("PB0")
+## de_pin.output()
+## de_pin.high()
+## _ = modbus_send_read_holding(12, 4000, 10)
+## Delay.us(500)
+## de_pin.low()
+## ```
+## @example Sequential multi-slave bus scan across nodes 1 through 4
+## ```kirana
+## for node in range(4):
+##     slave: u8 = u8(node + 1)
+##     crc: u16 = modbus_send_read_holding(slave, 100, 4)
+##     if crc != 0:
+##         Delay.ms(50)
+## ```
 def modbus_send_read_holding(slave_id: u8, start_reg: u16, count: u16) -> u16:
     uart = Uart("CONSOLE")
     frame: array[u8, 6] = [

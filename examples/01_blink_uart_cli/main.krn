@@ -1,8 +1,31 @@
 # kirana: language=en
-## Example 01: Bare-Metal Blink + Interactive UART Command Shell.
-## Compiles unchanged to flashable .bin / .hex / .elf on every board in boards/.
+## examples.01_blink_uart_cli — Bare-Metal LED Heartbeat and Interactive UART Shell.
+##
+## Demonstrates zero-GC GPIO (`Pin("LED")`, `Pin("BTN")`), serial I/O (`Uart("CONSOLE")`), and
+## deterministic delays (`Delay.ms`). Compiles without modification into flashable `.bin`,
+## `.hex`, and `.elf` firmware across all 8 boards in `boards/` (660 B to 3,128 B `.bin`).
 
-## Sends a 2-digit uppercase hexadecimal byte over `Uart("CONSOLE")`.
+## Transmits a single byte as two uppercase ASCII hexadecimal digits over `Uart("CONSOLE")`.
+##
+## Splits `val` into its high nibble `(val >> 4) & 15` and low nibble `val & 15`, converts
+## each nibble to `'0'..'9'` (`48..57`) or `'A'..'F'` (`65..70`), and writes both bytes
+## sequentially without allocating a formatting string buffer.
+##
+## @param val: Byte value (`0..255`) to format as two uppercase hex characters (e.g. `26` emits `"1A"`).
+## @returns Nothing (`void`). Writes two ASCII bytes synchronously to `Uart("CONSOLE")`.
+## @see handle_cmd()
+## @example Printing a register value in hex over the serial console
+## ```kirana
+## uart = Uart("CONSOLE")
+## uart.write_str("ID=0x")
+## uart_hex8(96)
+## uart.write_str("\r\n")
+## ```
+## @example Formatting boundary values 0x00 and 0xFF
+## ```kirana
+## uart_hex8(0)     # Emits "00"
+## uart_hex8(255)   # Emits "FF"
+## ```
 def uart_hex8(val: u8) -> void:
     uart = Uart("CONSOLE")
     hi: u8 = (val >> 4) & 15
@@ -12,7 +35,28 @@ def uart_hex8(val: u8) -> void:
     uart.write_byte(c_hi)
     uart.write_byte(c_lo)
 
-## Processes a single ASCII command byte ('t'=toggle LED, 's'=status, 'h'=help).
+## Dispatches one received ASCII command byte for the interactive serial console.
+##
+## Handles `'t'` (`116`) to toggle `Pin("LED")`, `'s'` (`115`) to print the current logical
+## state of `Pin("BTN")` as `BTN=1` or `BTN=0`, and `'h'` (`104`) to print the command list.
+## Any unrecognized byte is echoed back in hexadecimal (`RX=0xNN`) via `uart_hex8`.
+##
+## @param cmd: Single received UART byte (`u8`) from `Uart("CONSOLE").read_byte()`.
+## @returns Nothing (`void`). Executes the command side effect and writes the response to `Uart("CONSOLE")`.
+## @see uart_hex8()
+## @example Handling a toggle command ('t' = 116)
+## ```kirana
+## handle_cmd(116)   # Toggles Pin("LED") and prints "LED toggled\r\n"
+## ```
+## @example Querying button status ('s' = 115) or printing help ('h' = 104)
+## ```kirana
+## handle_cmd(115)   # Prints "BTN=0\r\n" or "BTN=1\r\n"
+## handle_cmd(104)   # Prints "Cmds: t=toggle s=status h=help\r\n"
+## ```
+## @example Echoing an unknown binary byte safely as hex
+## ```kirana
+## handle_cmd(13)    # Prints "RX=0x0D\r\n"
+## ```
 def handle_cmd(cmd: u8) -> void:
     led = Pin("LED")
     btn = Pin("BTN")

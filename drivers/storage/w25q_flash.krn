@@ -1,8 +1,43 @@
 # kirana: language=en
-## Portable W25Qxx SPI NOR Flash Driver (JEDEC ID & Status Register).
-## Works on any board defining `Spi("FLASH_SPI")` in `board.map.json`.
+## drivers.storage.w25q_flash — Portable Winbond W25Qxx SPI NOR Flash Driver.
+##
+## Provides zero-allocation SPI NOR flash identification and write-in-progress status polling
+## over `Spi("FLASH_SPI")`. Compatible with Winbond W25Q16/32/64/128 and JEDEC-compliant
+## external SPI NOR flash devices across all 8 boards in `boards/`.
 
-## Reads the 24-bit JEDEC Manufacturer + Device ID via command 0x9F (159).
+## Reads the 24-bit JEDEC Manufacturer, Memory Type, and Capacity ID over `Spi("FLASH_SPI")`.
+##
+## Issues standard JEDEC command `0x9F` (`159`) followed by three dummy `0x00` transfers to
+## clock out `[manufacturer, memory_type, capacity]` and packs them into the lower 24 bits of
+## a `u32` (`(mfr << 16) | (mem_type << 8) | cap`). Common Winbond IDs include `0xEF4016`
+## (W25Q32, 4 MiB), `0xEF4017` (W25Q64, 8 MiB), and `0xEF4018` (W25Q128, 16 MiB).
+##
+## @returns 24-bit JEDEC ID in `u32` (`0x000000`/`0xFFFFFF` indicates a bus or CS wiring fault).
+## @note Drive the CS GPIO pin around this call if your SPI peripheral lacks hardware NSS.
+## @see w25q_is_busy()
+## @example Probing a Winbond W25Q64 (0xEF4017 = 15679511) at boot
+## ```kirana
+## uart = Uart("CONSOLE")
+## jedec: u32 = w25q_read_jedec_id()
+## if jedec == 15679511:
+##     uart.write_str("W25Q64 OK\r\n")
+## ```
+## @example Extracting the manufacturer byte to verify Winbond silicon (0xEF = 239)
+## ```kirana
+## jedec: u32 = w25q_read_jedec_id()
+## mfr: u8 = u8((jedec >> 16) & 255)
+## cap: u8 = u8(jedec & 255)
+## if mfr == 239 and cap >= 21:
+##     led = Pin("LED")
+##     led.high()
+## ```
+## @example Detecting a disconnected or floating SPI bus
+## ```kirana
+## jedec: u32 = w25q_read_jedec_id()
+## if jedec == 0 or jedec == 16777215:
+##     uart = Uart("CONSOLE")
+##     uart.write_str("FLASH_BUS_ERR\r\n")
+## ```
 def w25q_read_jedec_id() -> u32:
     spi = Spi("FLASH_SPI")
     _ = spi.transfer(159)
@@ -11,7 +46,44 @@ def w25q_read_jedec_id() -> u32:
     cap: u8 = spi.transfer(0)
     return (u32(mfr) << 16) | (u32(mem_type) << 8) | u32(cap)
 
-## Reads Status Register-1 via command 0x05 and returns true while BUSY (bit 0) is set.
+## Polls Status Register-1 (`0x05`) and checks whether an internal erase/program cycle is active.
+##
+## Sends command `0x05` (`5`) over `Spi("FLASH_SPI")`, clocks out one status byte (`sr1`), and
+## tests bit 0 (`BUSY` / `WIP`). While `w25q_is_busy()` returns `true`, the flash ignores new
+## read, page-program, and sector-erase commands.
+##
+## @returns `true` if the `BUSY` bit (SR1 bit 0) is set; `false` when the flash is idle and ready for the next command.
+## @note Bound polling loops with a timeout so a faulted flash chip cannot hang firmware.
+## @see w25q_read_jedec_id()
+## @example Bounded wait after a page-program operation (typical <= 3 ms)
+## ```kirana
+## ready: bool = false
+## for tries in range(50):
+##     if not w25q_is_busy():
+##         ready = true
+##     else:
+##         Delay.ms(1)
+## ```
+## @example Guarding a JEDEC probe so it only runs when the chip is idle
+## ```kirana
+## if not w25q_is_busy():
+##     id: u32 = w25q_read_jedec_id()
+##     if id != 0:
+##         led = Pin("LED")
+##         led.toggle()
+## ```
+## @example Signalling a flash timeout error over UART after a sector erase
+## ```kirana
+## timed_out: bool = true
+## for ms in range(400):
+##     if not w25q_is_busy():
+##         timed_out = false
+##     else:
+##         Delay.ms(1)
+## if timed_out:
+##     uart = Uart("CONSOLE")
+##     uart.write_str("FLASH_TIMEOUT\r\n")
+## ```
 def w25q_is_busy() -> bool:
     spi = Spi("FLASH_SPI")
     _ = spi.transfer(5)

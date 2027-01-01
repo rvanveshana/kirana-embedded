@@ -1,24 +1,154 @@
 # kirana: language=en
-## Portable SSD1306 128x64 I2C OLED Display Driver.
-## Uses zero dynamic allocations and works on every board with `I2c("SENSOR_BUS")`.
+## drivers.display.ssd1306 — Portable SSD1306 128x64 I2C OLED Display Driver.
+##
+## Drives monochrome 128x64 SSD1306 OLED panels over `I2c("SENSOR_BUS")` using zero heap
+## allocation and zero framebuffer RAM. All commands and pixel columns stream directly to the
+## controller's 1 KiB internal GDDRAM (8 pages x 128 columns) using standard I2C control bytes
+## `0x00` (command) and `0x40` (data). Compiles unchanged across every board in `boards/`.
 
-## Sends a single SSD1306 command byte (control byte 0x00).
+## Sends a single command byte to an SSD1306 OLED controller over `I2c("SENSOR_BUS")`.
+##
+## Writes `cmd` to the SSD1306 command stream by addressing the I2C device at 7-bit address
+## `addr` with control byte `0` (`0x00`, Co=0, D/C#=0). Use this helper to configure contrast,
+## display inversion, page addressing, charge pump state, or display sleep/wake without
+## allocating an intermediate buffer.
+##
+## @param addr: 7-bit I2C slave address (`60` = `0x3C`, or `61` = `0x3D` when SA0 is high).
+## @param cmd: SSD1306 command or argument byte (e.g. `174` = `0xAE` off, `175` = `0xAF` on).
+## @returns Nothing (`void`). Transmits the command byte synchronously over `I2c("SENSOR_BUS")`.
+## @note Multi-byte commands (e.g. contrast `0x81 <level>`) use consecutive `ssd1306_cmd` calls.
+## @see ssd1306_init()
+## @see ssd1306_data()
+## @example Toggling display sleep and wake for low-power operation
+## ```kirana
+## # Put a 0x3C (60) OLED panel into low-power sleep (0xAE = 174), then wake it (0xAF = 175)
+## ssd1306_cmd(60, 174)
+## Delay.ms(500)
+## ssd1306_cmd(60, 175)
+## ```
+## @example Adjusting contrast on a secondary OLED at address 0x3D (61)
+## ```kirana
+## # Two-byte command: SETCONTRAST (0x81 = 129) followed by contrast value (0..255)
+## ssd1306_cmd(61, 129)
+## ssd1306_cmd(61, 207)
+## ```
+## @example Inverting display polarity for an alert state
+## ```kirana
+## # 0xA7 (167) switches to inverse video; 0xA6 (166) restores normal video
+## ssd1306_cmd(60, 167)
+## Delay.ms(250)
+## ssd1306_cmd(60, 166)
+## ```
 def ssd1306_cmd(addr: u8, cmd: u8) -> void:
     bus = I2c("SENSOR_BUS")
     bus.write_reg(addr, 0, cmd)
 
-## Sends a single SSD1306 GDDRAM pixel column byte (control byte 0x40 = 64).
+## Writes a single 8-pixel vertical column byte into SSD1306 GDDRAM over `I2c("SENSOR_BUS")`.
+##
+## Transmits `data` using control byte `64` (`0x40`, Co=0, D/C#=1), advancing the controller's
+## internal column pointer by one pixel column within the currently selected page. Bit 0 maps
+## to the top pixel of the 8-pixel page strip and bit 7 maps to the bottom pixel.
+##
+## @param addr: 7-bit I2C slave address of the SSD1306 panel (`60` = `0x3C` or `61` = `0x3D`).
+## @param data: 8-bit vertical pixel mask for the column (`0` = all off, `255` = all 8 lit).
+## @returns Nothing (`void`). Writes one GDDRAM byte over `I2c("SENSOR_BUS")`.
+## @note Select the target page (`0xB0 | page`) and column (`0x00`, `0x10`) before streaming column bytes.
+## @see ssd1306_fill_page()
+## @see ssd1306_cmd()
+## @example Drawing a 4-pixel-wide vertical bar in the current page
+## ```kirana
+## # Position cursor at page 0, column 0, then draw 4 solid columns (0xFF = 255)
+## ssd1306_cmd(60, 176)
+## ssd1306_cmd(60, 0)
+## ssd1306_cmd(60, 16)
+## for i in range(4):
+##     ssd1306_data(60, 255)
+## ```
+## @example Rendering a dashed horizontal divider line across 32 columns
+## ```kirana
+## # Bit 3 (0x08 = 8) draws a horizontal line along the middle of the 8-pixel page
+## for col in range(32):
+##     pattern: u8 = 8 if (col & 1) == 0 else 0
+##     ssd1306_data(60, pattern)
+## ```
+## @example Streaming a custom 5-column glyph bitmap with a 1-column spacer
+## ```kirana
+## glyph: array[u8, 6] = [126, 17, 17, 17, 126, 0]
+## for i in range(len(glyph)):
+##     ssd1306_data(60, glyph[i])
+## ```
 def ssd1306_data(addr: u8, data: u8) -> void:
     bus = I2c("SENSOR_BUS")
     bus.write_reg(addr, 64, data)
 
-## Initializes an SSD1306 128x64 OLED panel with charge pump enabled.
+## Initializes an SSD1306 128x64 OLED panel and enables its internal DC-DC charge pump.
+##
+## Sends the 10-byte initialization sequence from a stack-allocated `array[u8, 10]`:
+## `0xAE` (display off), `0xD5 0x80` (display clock divide ratio), `0xA8 0x3F` (multiplex ratio
+## 64 lines), `0xD3 0x00` (display offset 0), `0x8D 0x14` (enable internal charge pump), and
+## `0xAF` (display on). Call once at startup before writing pixel data.
+##
+## @param addr: 7-bit I2C slave address of the SSD1306 panel (`60` = `0x3C` on most modules, `61` = `0x3D` alternate).
+## @returns Nothing (`void`). Leaves the OLED powered on and ready for page writes.
+## @note GDDRAM is undefined after power-on; clear pages `0..7` with `ssd1306_fill_page`.
+## @warning Ensure 4.7 kOhm I2C pull-ups on `SENSOR_BUS` and wait >= 10 ms after power-up.
+## @see ssd1306_fill_page()
+## @see ssd1306_cmd()
+## @example Standard boot sequence with full-screen clear
+## ```kirana
+## Delay.ms(20)
+## ssd1306_init(60)
+## for page in range(8):
+##     ssd1306_fill_page(60, u8(page), 0)
+## ```
+## @example Initializing dual OLED panels on the same I2C bus
+## ```kirana
+## # Panel A uses SA0=0 (0x3C = 60); Panel B uses SA0=1 (0x3D = 61)
+## ssd1306_init(60)
+## ssd1306_init(61)
+## ssd1306_fill_page(60, 0, 0)
+## ssd1306_fill_page(61, 0, 0)
+## ```
+## @example Initializing and displaying a checkerboard self-test pattern
+## ```kirana
+## ssd1306_init(60)
+## for p in range(8):
+##     ssd1306_fill_page(60, u8(p), 170)
+## ```
 def ssd1306_init(addr: u8) -> void:
     init_seq: array[u8, 10] = [174, 213, 128, 168, 63, 211, 0, 141, 20, 175]
     for i in range(len(init_seq)):
         ssd1306_cmd(addr, init_seq[i])
 
-## Fills a single 8-pixel-tall horizontal page with `pattern` (0x00 clears, 0xFF lights).
+## Fills one 8-pixel-tall horizontal page (128 columns) with a repeating byte pattern.
+##
+## Selects page `page & 7` via command `0xB0 | (page & 7)` (`176 | (page & 7)`), resets the
+## column address to `0` (`0x00` lower nibble, `0x10` upper nibble), and streams `pattern`
+## across all 128 columns. Passing `page` values greater than 7 wraps modulo 8 because of the
+## `page & 7` mask.
+##
+## @param addr: 7-bit I2C slave address of the SSD1306 panel (`60` = `0x3C` or `61` = `0x3D`).
+## @param page: Page index `0..7` (each page spans 8 vertical pixels; masked with `& 7`).
+## @param pattern: 8-bit vertical column bitmask written to all 128 columns (`0` clears the page, `255` fills it solid).
+## @returns Nothing (`void`). Updates 128 bytes of controller GDDRAM over `I2c("SENSOR_BUS")`.
+## @note At 400 kHz I2C, filling one 128-byte page transfers ~131 register writes (~3.5 ms).
+## @see ssd1306_init()
+## @see ssd1306_data()
+## @example Clearing the entire 128x64 display
+## ```kirana
+## for p in range(8):
+##     ssd1306_fill_page(60, u8(p), 0)
+## ```
+## @example Drawing a solid header bar on page 0 and a thin border on page 7
+## ```kirana
+## ssd1306_fill_page(60, 0, 255)   # Top 8 rows solid white
+## ssd1306_fill_page(60, 7, 128)   # Bottom pixel row (bit 7 = 0x80) lit
+## ```
+## @example Boundary page wrap-around and alternating stripe test
+## ```kirana
+## # page=8 wraps safely to page 0 via (page & 7); 0x55 (85) draws horizontal stripes
+## ssd1306_fill_page(60, 8, 85)
+## ```
 def ssd1306_fill_page(addr: u8, page: u8, pattern: u8) -> void:
     ssd1306_cmd(addr, 176 | (page & 7))
     ssd1306_cmd(addr, 0)
