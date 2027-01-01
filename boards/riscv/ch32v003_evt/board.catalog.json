@@ -20,6 +20,7 @@
     { "pin": "PC6", "port": "GPIOC", "base": "0x40011000", "bit": 6, "functions": ["GPIO", "SPI1_MOSI"] },
     { "pin": "PC7", "port": "GPIOC", "base": "0x40011000", "bit": 7, "functions": ["GPIO", "SPI1_MISO"] },
     { "pin": "PD2", "port": "GPIOD", "base": "0x40011400", "bit": 2, "functions": ["GPIO", "ADC_CH3", "USER_BTN"] },
+    { "pin": "PD3", "port": "GPIOD", "base": "0x40011400", "bit": 3, "functions": ["GPIO", "ADC_CH4", "TIM2_CH2"] },
     { "pin": "PD4", "port": "GPIOD", "base": "0x40011400", "bit": 4, "functions": ["GPIO", "ONBOARD_LED", "TIM2_CH1", "ADC_CH7"] },
     { "pin": "PD5", "port": "GPIOD", "base": "0x40011400", "bit": 5, "functions": ["GPIO", "USART1_TX"] },
     { "pin": "PD6", "port": "GPIOD", "base": "0x40011400", "bit": 6, "functions": ["GPIO", "USART1_RX"] }

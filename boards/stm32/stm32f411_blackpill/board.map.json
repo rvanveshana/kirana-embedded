@@ -22,7 +22,6 @@
     "LED": { "mode": "mmio", "pin": "PC13", "pull": "none", "drive": "push_pull", "base": "0x40020800", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 13, "active_low": true },
     "BTN": { "mode": "mmio", "pin": "PA0", "pull": "up", "base": "0x40020000", "dir_reg": "0x00", "read_reg": "0x10", "set_reg": "0x18", "clear_reg": "0x18", "bit": 0, "active_low": true },
     "PA1": { "mode": "mmio", "pin": "PA1", "base": "0x40020000", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 1 },
-    "PA4": { "mode": "mmio", "pin": "PA4", "base": "0x40020000", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 4 },
     "PB0": { "mode": "mmio", "pin": "PB0", "base": "0x40020400", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 0 },
     "PB1": { "mode": "mmio", "pin": "PB1", "base": "0x40020400", "dir_reg": "0x00", "read_reg": "0x14", "set_reg": "0x18", "clear_reg": "0x18", "bit": 1 }
   },

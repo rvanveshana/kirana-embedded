@@ -16,6 +16,7 @@
     { "pin": "PA02", "port": "PORTA", "base": "0x41004400", "bit": 2,  "functions": ["GPIO", "A0", "ADC_AIN0", "DAC_VOUT"] },
     { "pin": "PA10", "port": "PORTA", "base": "0x41004400", "bit": 10, "functions": ["GPIO", "D1", "SERCOM0_TX"] },
     { "pin": "PA11", "port": "PORTA", "base": "0x41004400", "bit": 11, "functions": ["GPIO", "D0", "SERCOM0_RX"] },
+    { "pin": "PA12", "port": "PORTA", "base": "0x41004400", "bit": 12, "functions": ["GPIO", "ICSP_MISO", "SERCOM4_MISO"] },
     { "pin": "PA15", "port": "PORTA", "base": "0x41004400", "bit": 15, "functions": ["GPIO", "D5", "TCC0_WO5"] },
     { "pin": "PA16", "port": "PORTA", "base": "0x41004400", "bit": 16, "functions": ["GPIO", "D11", "SERCOM1_MOSI"] },
     { "pin": "PA17", "port": "PORTA", "base": "0x41004400", "bit": 17, "functions": ["GPIO", "D13", "ONBOARD_LED", "SERCOM1_SCK"] },
@@ -24,6 +25,8 @@
     { "pin": "PA22", "port": "PORTA", "base": "0x41004400", "bit": 22, "functions": ["GPIO", "SDA", "SERCOM3_SDA"] },
     { "pin": "PA23", "port": "PORTA", "base": "0x41004400", "bit": 23, "functions": ["GPIO", "SCL", "SERCOM3_SCL"] },
     { "pin": "PA24", "port": "PORTA", "base": "0x41004400", "bit": 24, "functions": ["GPIO", "USB_DM"] },
-    { "pin": "PA25", "port": "PORTA", "base": "0x41004400", "bit": 25, "functions": ["GPIO", "USB_DP"] }
+    { "pin": "PA25", "port": "PORTA", "base": "0x41004400", "bit": 25, "functions": ["GPIO", "USB_DP"] },
+    { "pin": "PB10", "port": "PORTB", "base": "0x41004480", "bit": 10, "functions": ["GPIO", "ICSP_MOSI", "SERCOM4_MOSI"] },
+    { "pin": "PB11", "port": "PORTB", "base": "0x41004480", "bit": 11, "functions": ["GPIO", "ICSP_SCK", "SERCOM4_SCK"] }
   ]
 }

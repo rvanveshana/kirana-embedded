@@ -29,7 +29,7 @@
     "SENSOR_BUS": { "mode": "mmio", "sda_pin": "PA22", "scl_pin": "PA23", "freq_hz": 400000, "base": "0x42001400", "addr_reg": "0x24", "tx_reg": "0x28", "rx_reg": "0x28", "status_reg": "0x18", "ready_mask": "0x01" }
   },
   "spis": {
-    "FLASH_SPI": { "mode": "mmio", "sck_pin": "PA17", "mosi_pin": "PA16", "miso_pin": "PA19", "freq_hz": 4000000, "base": "0x42001800", "status_reg": "0x18", "tx_reg": "0x28", "rx_reg": "0x28", "ready_mask": "0x01" }
+    "FLASH_SPI": { "mode": "mmio", "sck_pin": "PB11", "mosi_pin": "PB10", "miso_pin": "PA12", "freq_hz": 4000000, "base": "0x42001800", "status_reg": "0x18", "tx_reg": "0x28", "rx_reg": "0x28", "ready_mask": "0x01" }
   },
   "pwms": {
     "MOTOR_PWM": { "mode": "mmio", "pin": "PA18", "freq_hz": 20000, "base": "0x42002000", "duty_reg": "0x44", "period_reg": "0x40" }

@@ -34,7 +34,7 @@
     "MOTOR_PWM": { "mode": "mmio", "pin": "PC0", "freq_hz": 10000, "base": "0x40012C00", "duty_reg": "0x34", "period_reg": "0x2C" }
   },
   "adcs": {
-    "TEMP_ADC": { "mode": "mmio", "pin": "PD2", "bits": 10, "base": "0x40012400", "status_reg": "0x00", "data_reg": "0x4C", "ready_mask": "0x02" }
+    "TEMP_ADC": { "mode": "mmio", "pin": "PD3", "bits": 10, "base": "0x40012400", "status_reg": "0x00", "data_reg": "0x4C", "ready_mask": "0x02" }
   },
   "delay": { "mode": "busy_wait", "cpu_hz": 48000000 },
   "extern_symbols": [
